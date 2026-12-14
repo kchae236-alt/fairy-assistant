@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+<key>NSAppleEventsUsageDescription</key><string>K박사가 캘린더·터미널 같은 다른 앱과 연동하려고 해요.</string>
+<key>NSCalendarsUsageDescription</key><string>K박사가 일정을 보고 알려주려고 해요.</string>
+<key>NSCalendarsFullAccessUsageDescription</key><string>K박사가 일정을 보고 넣으려고 해요.</string>
+<key>NSRemindersUsageDescription</key><string>K박사가 미리 알림과 할 일을 맞추려고 해요.</string>
+<key>NSRemindersFullAccessUsageDescription</key><string>K박사가 미리 알림과 할 일을 맞추려고 해요.</string>
+</dict></plist>

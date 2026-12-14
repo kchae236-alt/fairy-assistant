@@ -2,7 +2,7 @@
   "name": "fairy-assistant",
   "version": "1.0.0",
   "description": "데스크탑에 떠다니는 K박사 비서 - 상담, 할 일, 메모",
-  "main": "main.js",
+  "main": "loader.js",
   "scripts": {
     "start": "electron .",
     "dist": "electron-builder"
@@ -11,11 +11,13 @@
     "appId": "local.fairy.assistant",
     "productName": "K박사",
     "files": [
+      "loader.js",
       "main.js",
       "preload.js",
       "updater.js",
       "claude-bridge.js",
       "update.json",
+      "package.json",
       "src/**/*"
     ],
     "win": {

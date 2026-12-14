@@ -1,17 +1,23 @@
 {
-  "version": 4,
-  "minShell": 3,
+  "version": 5,
+  "minShell": 99,
   "files": [
-    "app.js",
-    "chart.html",
-    "chart.js",
-    "chat.js",
-    "dashboard.css",
-    "dashboard.html",
-    "index.html",
-    "store.js",
-    "style.css"
+    "claude-bridge.js",
+    "main.js",
+    "package.json",
+    "preload.js",
+    "src/app.js",
+    "src/chart.html",
+    "src/chart.js",
+    "src/chat.js",
+    "src/dashboard.css",
+    "src/dashboard.html",
+    "src/index.html",
+    "src/store.js",
+    "src/style.css",
+    "updater.js"
   ],
-  "notes": "진료 차트를 캐릭터와 따로 움직이는 창으로",
-  "date": "2026-12-14"
+  "notes": "앱 뼈대를 로더로 바꿈: 앞으로 거의 모든 업데이트가 자동",
+  "date": "2026-12-14",
+  "minLoader": 1
 }

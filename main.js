@@ -3,7 +3,7 @@ const path = require('path');
 const fs = require('fs');
 const updater = require('./updater');
 const claude = require('./claude-bridge');
-const uiFile = (f) => path.join(updater.current().dir, f);
+const uiFile = (f) => path.join(__dirname, 'src', f);
 
 if (process.platform === 'linux') {
   app.commandLine.appendSwitch('enable-transparent-visuals');
@@ -315,7 +315,7 @@ ipcMain.on('menu:show', () => {
     { label: '화면 날아다니기', type: 'checkbox', checked: wanderOn(), click: () => { state.wander = !wanderOn(); writeState(); } },
     { type: 'separator' },
     { label: '컴퓨터 켤 때 같이 실행', type: 'checkbox', checked: login, click: () => app.setLoginItemSettings({ openAtLogin: !login }) },
-    { label: `업데이트 확인 (화면 v${updater.current().version})`, click: () => checkUpdate(true) },
+    { label: `업데이트 확인 (v${updater.version()})`, click: () => checkUpdate(true) },
     { label: '백업 폴더 열기', click: () => require('electron').shell.openPath(path.join(userDir(), 'backups')) },
     { type: 'separator' },
     { label: 'K박사 퇴근시키기 (종료)', click: () => app.quit() },
@@ -333,13 +333,10 @@ ipcMain.handle('claude:ask', (e, { reqId, prompt, system, sessionId }) => {
 ipcMain.handle('claude:login', () => claude.openLoginTerminal());
 
 /* ───────── 자동 업데이트 ───────── */
-function reloadUi() {
-  if (fairyWin && !fairyWin.isDestroyed()) {
-    setExpanded(false);
-    fairyWin.loadFile(uiFile('index.html'));
-  }
-  if (dashWin && !dashWin.isDestroyed()) dashWin.loadFile(uiFile('dashboard.html'));
-  if (chartWin && !chartWin.isDestroyed()) chartWin.destroy();
+// 새 버전을 받으면 앱을 다시 켜서 적용한다 (로더가 새 버전을 골라 실행)
+function restartApp() {
+  app.relaunch();
+  app.quit(); // before-quit에서 상태 저장
 }
 
 async function checkUpdate(manual = false) {
@@ -350,13 +347,18 @@ async function checkUpdate(manual = false) {
     if (manual) dialog.showErrorBox('업데이트 확인 실패', `인터넷 연결을 확인해 줘.\n${err.message}`);
     return;
   }
-  if (r.status === 'updated') {
-    if (!manual && (expanded || chartOpen())) return; // 차트 쓰는 중이면 다음에 적용
-    reloadUi();
-    if (manual) dialog.showMessageBox({ message: `업데이트 완료! (화면 v${r.version})`, detail: r.notes });
+  if (r.status === 'updated' || r.status === 'ready') {
+    if (!manual) {
+      if (expanded || chartOpen()) return; // 차트 쓰는 중이면 다음 확인 때 적용
+      return restartApp();
+    }
+    const { response } = await dialog.showMessageBox({
+      message: `새 버전 v${r.version} 받았어.`, detail: r.notes || '', buttons: ['지금 다시 켜기', '나중에'], defaultId: 0,
+    });
+    if (response === 0) restartApp();
   } else if (manual) {
     const msg = {
-      latest: `이미 최신이야 (화면 v${r.version})`,
+      latest: `이미 최신이야 (v${r.version})`,
       reinstall: '이번 업데이트는 앱을 새로 받아서 설치해야 해.',
       off: '업데이트 받을 저장소가 아직 설정 안 됐어.',
     }[r.status];
@@ -368,13 +370,18 @@ app.whenReady().then(async () => {
   state = readState();
   try { dailyBackup(); } catch (err) { console.error('backup failed', err); }
   // 켤 때 최대 4초 동안 업데이트 확인 후 창 띄우기 (인터넷 없으면 그냥 켜짐)
-  await Promise.race([updater.check().catch((e) => console.error('update', e.message)), new Promise((r) => setTimeout(r, 4000))]);
+  const first = await Promise.race([updater.check().catch((e) => { console.error('update', e.message); return null; }), new Promise((r) => setTimeout(() => r(null), 4000))]);
+  if (first && first.status === 'updated') return restartApp(); // 켜자마자 새 버전이면 바로 적용
   setTimeout(createFairy, process.platform === 'linux' ? 300 : 0);
+  setTimeout(() => updater.healthy(), 20000); // 20초 무사히 버티면 이 버전은 정상
+  // 예전 방식 업데이트 폴더 정리
+  try { fs.rmSync(path.join(app.getPath('userData'), 'ui-updates'), { recursive: true, force: true }); } catch {}
   setInterval(() => checkUpdate(false), 3 * 60 * 60 * 1000); // 3시간마다
 });
 // 수첩 창을 닫아도 요정은 남아 있다
 app.on('window-all-closed', () => {});
 app.on('before-quit', () => {
+  updater.healthy(); // 정상 종료 = 이 버전은 문제없음
   if (fairyWin && !fairyWin.isDestroyed() && !expanded) {
     const b = fairyWin.getBounds();
     state.pos = { x: b.x, y: b.y };
