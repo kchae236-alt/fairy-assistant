@@ -6,6 +6,10 @@
     save: (s) => localStorage.setItem(fallbackKey, JSON.stringify(s)),
     onChanged() {}, setPanel() {}, dragStart() {}, dragEnd: async () => false, flyHold() {}, showMenu() {}, onToggle() {},
     openDash() {}, onGoto() {}, claudeAsk: async () => ({ ok: false, error: 'not_installed' }), onClaudeDelta() {}, claudeLogin: async () => false, onFly() {}, comeHere() {}, exportData() {}, importData() {},
+    chartToggle() {}, chartHide() {}, onChartShown() {}, relay() {}, onRelay() {},
+    intStatus: async () => ({ calendar: { on: false, events: [] }, notion: { connected: false } }), onIntChanged() {},
+    calEnable: async () => ({}), calRefresh: async () => ({}), calAdd: async () => ({ error: 'off' }),
+    notionConnect: async () => ({ ok: false, error: 'failed' }), notionDisconnect: async () => ({}), notionSync: async () => ({}),
   };
 
   const pad = (n) => String(n).padStart(2, '0');

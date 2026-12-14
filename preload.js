@@ -24,4 +24,12 @@ contextBridge.exposeInMainWorld('api', {
   onChartShown: (fn) => ipcRenderer.on('chart:shown', (_e, tab) => fn(tab)),
   relay: (msg) => ipcRenderer.send('relay', msg),
   onRelay: (fn) => ipcRenderer.on('relay', (_e, m) => fn(m)),
+  intStatus: () => ipcRenderer.invoke('int:status'),
+  onIntChanged: (fn) => ipcRenderer.on('integrations:changed', (_e, s) => fn(s)),
+  calEnable: (on) => ipcRenderer.invoke('cal:enable', on),
+  calRefresh: () => ipcRenderer.invoke('cal:refresh'),
+  calAdd: (ev) => ipcRenderer.invoke('cal:add', ev),
+  notionConnect: (token, link) => ipcRenderer.invoke('notion:connect', { token, link }),
+  notionDisconnect: () => ipcRenderer.invoke('notion:disconnect'),
+  notionSync: () => ipcRenderer.invoke('notion:sync'),
 });

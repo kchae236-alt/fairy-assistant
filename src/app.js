@@ -1,4 +1,4 @@
-// K박사 창: 말풍선, 드래그, 진료 차트(상담 / 오늘 / 할 일 / 메모), 알림
+// K박사 창: 말풍선, 드래그, 진료 차트 열기, 알림, 잔소리
 const $ = (s) => document.querySelector(s);
 const { esc, dday, ddayLabel, toMin, timeStr, dateStr, DAYS, weekday, uid } = U;
 const bridge = Store.api;
@@ -15,19 +15,26 @@ function say(text, ms = 5000, angry = false) {
 }
 
 function greeting() {
-  const h = new Date().getHours();
-  const first = Store.classesOn().find((c) => toMin(c.start) > h * 60 + new Date().getMinutes());
-  if (h >= 6 && h < 11 && first) return `…첫 수업 ${first.start} ${first.course.name}. 늦지 마`;
-  if (h < 6) return '…아직도 안 자?';
-  if (h < 11) return '…일어났네';
-  if (h < 14) return '밥은 먹었냐';
-  if (h < 18) return '…할 거 해';
-  if (h < 22) return '오늘 한 거 있어?';
-  return '…자라 좀';
+  const now = new Date();
+  const h = now.getHours();
+  const first = Store.classesOn().find((c) => toMin(c.start) > h * 60 + now.getMinutes());
+  const ev = nextEvent();
+  if (h >= 6 && h < 11 && first) return `어허, 첫 수업 ${first.start} ${first.course.name}. 5분 전엔 앉아 있어라`;
+  if (ev && ev.start - now < 3 * 3600000) return `${timeStr(new Date(ev.start))} ${ev.title}. 잊은 척하지 마`;
+  if (h < 6) return '지금이 몇 시인 줄은 알지? 쯧';
+  if (h < 11) return '…이제 일어났냐. 해가 중천이다';
+  if (h < 14) return '밥은 제때 먹었냐. 대충 때우지 말고';
+  if (h < 18) return '오후다. 오전에 한 건 뭔데';
+  if (h < 22) return '오늘 한 거 정확히 말해봐';
+  return '내일 1교시 있는 거 아니지? …자라';
 }
 
-const chatter = ['…', '물 마셔', '할 일 했어?', '나 건드리지 마', '…피곤해', '눌러봐. 차트 나옴', '딴짓하지 마', '…'];
-const catTalk = ['…뭘 봐', '심심한 거 아니거든', '…흥', '할 말 있으면 눌러서 해', '…칭찬해도 돼'];
+const chatter = [
+  '자세 펴. 거북목 된다', '물 마셔. 커피 말고', '그 창 닫아. 딴짓하는 거 다 보여',
+  '할 일 확인은 했냐', '책상 정리 좀 해라', '쯧. 폰 내려놔', '"이따가"는 안 한다는 뜻이지',
+  '오늘 할 일, 오늘 해', '…내가 몇 번을 말해', '눌러봐. 차트 보여줄 테니까',
+];
+const catTalk = ['…뭘 봐. 할 일이나 해', '심심한 거 아니거든', '쯧, 귀찮게', '할 말 있으면 눌러서 정확히 해', '…칭찬하면 받아는 준다'];
 
 function idleTalk() {
   const s = Store.get();
@@ -35,11 +42,18 @@ function idleTalk() {
   const left = s.todos.filter((t) => !t.done).length;
   const r = Math.random();
   if (fairy.classList.contains('angry')) return;
-  if (soon && r < 0.35) { say(`${soon.title} ${ddayLabel(dday(soon.due))}. 알지?`); smug(); }
-  else if (left && r < 0.55) { say(`할 일 ${left}개 남았는데`); smug(); }
+  if (soon && r < 0.35) { say(`${soon.title} ${ddayLabel(dday(soon.due))}. 시작은 했냐?`); smug(); }
+  else if (left && r < 0.55) { say(`할 일 ${left}개. 하나도 안 줄었다?`); smug(); }
   else if (r < 0.8) { setMood('cat', 10000); say(pick(catTalk)); }
   else say(pick(chatter));
 }
+
+/* ───────── 캘린더 일정 (🔗 연동에서 켰을 때) ───────── */
+let intState = { calendar: { on: false, events: [] } };
+bridge.intStatus().then((st) => { if (st) intState = st; });
+bridge.onIntChanged((st) => { if (st) intState = st; });
+const calEvents = () => (intState.calendar?.on ? intState.calendar.events || [] : []);
+const nextEvent = () => calEvents().find((e) => !e.allDay && e.start > Date.now());
 
 /* ───────── 알림 ───────── */
 const notified = JSON.parse(localStorage.getItem('notified') || '{}');
@@ -57,7 +71,7 @@ function notify(title, body, page) {
   animate('hop');
   try {
     const n = new Notification(title, { body, silent: false });
-    n.onclick = () => bridge.openDash(page);
+    n.onclick = () => bridge.chartToggle('today');
   } catch {}
 }
 
@@ -107,7 +121,7 @@ function scold(item) {
   say(SCOLD, 9000, true);
   if (item) {
     try {
-      const n = new Notification(SCOLD, { body: `${item.label} — 시간 지났어` });
+      const n = new Notification(SCOLD, { body: `${item.label} — 시간 지났다. 변명은 안 받는다` });
       n.onclick = () => togglePanel(true);
     } catch {}
   }
@@ -130,7 +144,16 @@ function checkReminders() {
   for (const c of Store.classesOn(now)) {
     const left = toMin(c.start) - nowMin;
     if (left > 0 && left <= 10 && once(`class:${today}:${c.course.id}:${c.start}`)) {
-      notify(`📚 ${c.course.name}`, `수업 ${left}분 전이에요!${c.course.room ? ` (${c.course.room})` : ''}`, 'timetable');
+      notify(`📚 ${c.course.name}`, `${left}분 전이다. 아직도 안 갔냐${c.course.room ? ` (${c.course.room})` : ''}`, 'timetable');
+    }
+  }
+
+  for (const e of calEvents()) {
+    if (e.allDay) continue;
+    const left = Math.round((e.start - now.getTime()) / 60000);
+    if (left > 0 && left <= 10 && once(`event:${e.title}:${e.start}`)) {
+      notify(`🗓 ${e.title}`, `${left}분 전. 늦으면 잘못했어 안했어다${e.loc ? ` (${e.loc})` : ''}`);
+      smug(6000);
     }
   }
 
@@ -140,7 +163,7 @@ function checkReminders() {
     const label = `${course ? `[${course.name}] ` : ''}${t.title}`;
     const minsLeft = (new Date(t.due) - now) / 60000;
     if (minsLeft > 0 && minsLeft <= 60 && once(`task:${t.id}:1h`)) {
-      notify(`⏰ ${t.kind} 마감 1시간 전`, label, 'tasks');
+      notify(`⏰ ${t.kind} 마감 1시간 전`, `${label} — 지금 안 하면 끝이다`, 'tasks');
       continue;
     }
     const d = dday(t.due);

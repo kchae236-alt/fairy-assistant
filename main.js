@@ -3,6 +3,8 @@ const path = require('path');
 const fs = require('fs');
 const updater = require('./updater');
 const claude = require('./claude-bridge');
+const calendar = require('./integrations/calendar');
+const notion = require('./integrations/notion');
 const uiFile = (f) => path.join(__dirname, 'src', f);
 
 if (process.platform === 'linux') {
@@ -61,9 +63,11 @@ function broadcast(exceptSender) {
 
 ipcMain.handle('data:load', () => state);
 ipcMain.on('data:save', (e, incoming) => {
+  const todosChanged = JSON.stringify(incoming.todos) !== JSON.stringify(state.todos);
   state = { ...incoming, pos: state.pos, chartPos: state.chartPos };
   writeState();
   broadcast(e.sender);
+  if (todosChanged) scheduleNotionSync();
 });
 
 ipcMain.on('data:export', async (e) => {
@@ -332,6 +336,71 @@ ipcMain.handle('claude:ask', (e, { reqId, prompt, system, sessionId }) => {
 });
 ipcMain.handle('claude:login', () => claude.openLoginTerminal());
 
+/* ───────── 연동: 맥 캘린더 · 노션 ───────── */
+const calFile = () => path.join(userDir(), 'calendar.json');
+const cal = { on: false, events: [], error: null, updated: null, loading: false };
+try { cal.on = !!JSON.parse(fs.readFileSync(calFile(), 'utf8')).on; } catch {}
+
+function sendAll(ch, data) {
+  for (const w of [fairyWin, dashWin, chartWin]) if (w && !w.isDestroyed()) w.webContents.send(ch, data);
+}
+const calStatus = () => ({ on: cal.on, events: cal.events, error: cal.error, updated: cal.updated, loading: cal.loading, mac: process.platform === 'darwin' });
+const integrationStatus = () => ({ calendar: calStatus(), notion: notion.status() });
+const pushStatus = () => sendAll('integrations:changed', integrationStatus());
+
+async function refreshCalendar() {
+  if (!cal.on || cal.loading) return calStatus();
+  cal.loading = true; pushStatus();
+  const from = new Date(); from.setHours(0, 0, 0, 0);
+  const r = await calendar.list(from.getTime(), from.getTime() + 8 * 86400000); // 오늘부터 일주일
+  cal.loading = false;
+  if (r.events) { cal.events = r.events.slice(0, 300); cal.error = null; cal.updated = Date.now(); } else cal.error = r.error;
+  pushStatus();
+  return calStatus();
+}
+
+ipcMain.handle('int:status', () => integrationStatus());
+ipcMain.handle('cal:enable', async (_e, on) => {
+  cal.on = !!on;
+  fs.writeFileSync(calFile(), JSON.stringify({ on: cal.on }));
+  if (!cal.on) { cal.events = []; cal.error = null; pushStatus(); return calStatus(); }
+  return refreshCalendar();
+});
+ipcMain.handle('cal:refresh', () => refreshCalendar());
+ipcMain.handle('cal:add', async (_e, a) => {
+  if (!cal.on) return { error: 'off' };
+  const start = Number(a?.start), end = Number(a?.end) || start + 3600000;
+  if (typeof a?.title !== 'string' || !a.title.trim() || !Number.isFinite(start) || end < start) return { error: 'bad' };
+  const r = await calendar.add({ title: a.title.trim().slice(0, 200), start, end, allDay: !!a.allDay });
+  if (r.ok) refreshCalendar();
+  return r;
+});
+
+let notionTimer;
+function scheduleNotionSync(ms = 8000) {
+  if (!notion.status().connected) return;
+  clearTimeout(notionTimer);
+  notionTimer = setTimeout(runNotionSync, ms);
+}
+async function runNotionSync() {
+  const r = await notion.sync(() => state.todos || [], (todos) => {
+    if (JSON.stringify(todos) === JSON.stringify(state.todos)) return;
+    state = { ...state, todos };
+    writeState();
+    broadcast(null);
+  });
+  pushStatus();
+  return r;
+}
+ipcMain.handle('notion:connect', async (_e, { token, link } = {}) => {
+  const r = await notion.connect(token, link);
+  if (r.ok) await runNotionSync();
+  pushStatus();
+  return { ...r, status: notion.status() };
+});
+ipcMain.handle('notion:disconnect', () => { const st = notion.disconnect(); pushStatus(); return st; });
+ipcMain.handle('notion:sync', () => runNotionSync());
+
 /* ───────── 자동 업데이트 ───────── */
 // 새 버전을 받으면 앱을 다시 켜서 적용한다 (로더가 새 버전을 골라 실행)
 function restartApp() {
@@ -373,7 +442,11 @@ app.whenReady().then(async () => {
   const first = await Promise.race([updater.check().catch((e) => { console.error('update', e.message); return null; }), new Promise((r) => setTimeout(() => r(null), 4000))]);
   if (first && first.status === 'updated') return restartApp(); // 켜자마자 새 버전이면 바로 적용
   setTimeout(createFairy, process.platform === 'linux' ? 300 : 0);
-  setTimeout(() => updater.healthy(), 20000); // 20초 무사히 버티면 이 버전은 정상
+  setTimeout(() => updater.healthy(), 20000);
+  refreshCalendar();
+  setInterval(refreshCalendar, 10 * 60 * 1000); // 10분마다 일정 새로고침
+  scheduleNotionSync(3000);
+  setInterval(() => scheduleNotionSync(0), 5 * 60 * 1000); // 5분마다 노션 동기화 // 20초 무사히 버티면 이 버전은 정상
   // 예전 방식 업데이트 폴더 정리
   try { fs.rmSync(path.join(app.getPath('userData'), 'ui-updates'), { recursive: true, force: true }); } catch {}
   setInterval(() => checkUpdate(false), 3 * 60 * 60 * 1000); // 3시간마다

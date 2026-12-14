@@ -18,7 +18,9 @@ const loaderVersion = Number(/LOADER_VERSION = (\d+)/.exec(fs.readFileSync(path.
 info.version += 1;
 info.minLoader = loaderVersion;
 info.minShell = 99; // 로더 없는 예전 앱에게는 "새로 설치" 안내
-info.files = ['main.js', 'preload.js', 'updater.js', 'claude-bridge.js', 'package.json', ...walk(path.join(root, 'src')).map((f) => `src/${f}`)].sort();
+info.files = ['main.js', 'preload.js', 'updater.js', 'claude-bridge.js', 'package.json',
+  ...walk(path.join(root, 'src')).map((f) => `src/${f}`),
+  ...walk(path.join(root, 'integrations')).map((f) => `integrations/${f}`)].sort();
 info.notes = process.argv[2] || '';
 info.date = new Date().toISOString().slice(0, 10);
 fs.writeFileSync(file, JSON.stringify(info, null, 2) + '\n');

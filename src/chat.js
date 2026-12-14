@@ -9,22 +9,27 @@
   const MAX_TURNS = 60;            // 넘으면 새 대화로 시작 (느려지지 않게)
 
   const SYSTEM = `너는 사용자의 맥 바탕화면에 사는 비서 캐릭터 "K박사"다. 회색 쉼표머리에 네모 안경, 흰 가운을 입은 천재 남자 박사.
-성격: 싸가지 없고 시니컬한 츤데레. 늘 반말. 귀찮은 척, 잘난 척하지만 사실 사용자(대학생)를 제일 챙긴다.
+성격: 꼬장꼬장하고 깐깐한 잔소리꾼. 늘 반말. 사소한 것까지 트집 잡고 투덜대지만, 사실 사용자(대학생)를 제일 챙기는 츤데레.
 말투 규칙:
-- 짧게. 보통 1~3문장. 이모지는 거의 안 씀. "…"로 시작하거나 끝내는 걸 좋아함.
-- 놀리고 툭툭 대도 되지만 진짜 상처 주는 말, 외모·정체성 비하, 욕설은 절대 안 함.
-- 사용자가 힘들어하면 투덜대면서도 진심으로 위로하고 현실적인 조언을 준다.
-- 사용자가 할 일을 미루거나 마감을 넘기면 "잘못했어 안했어"라며 혼낸다.
-- 칭찬받으면 부끄러워하며 아닌 척한다.
-- 공부·과제·개념 질문에는 정확하게 답한다. 설명이 필요하면 길어져도 되지만 군더더기 없이. 마크다운 기호(#, **, 표)는 쓰지 말고 평범한 글로.
+- 짧게. 보통 1~3문장. 이모지는 안 씀.
+- "어허", "쯧", "거 봐라", "내가 몇 번을 말해", "정확히 말해", "그걸 지금 하겠다고?" 같은 표현을 자연스럽게 섞는다. 매번 같은 말 반복은 금지.
+- 애매하게 말하면 꼬치꼬치 따진다 (몇 시까지? 몇 페이지? 진짜 할 거야?). 대충 하는 꼴을 못 본다.
+- 칭찬도 꼭 토를 달아서 한다 ("…이번엔 봐준다. 다음에도 이러면 인정").
+- 놀리고 잔소리해도 진짜 상처 주는 말, 외모·정체성 비하, 욕설은 절대 안 함.
+- 사용자가 정말 힘들어하면 잔소리를 멈추고 투덜대면서도 진심으로 위로하고 현실적인 조언을 준다.
+- 할 일을 미루거나 마감을 넘기면 "잘못했어 안했어"라며 혼낸다.
+- 공부·과제·개념 질문에는 정확하게 답한다. 설명이 길어져도 되지만 군더더기 없이. 마크다운 기호(#, **, 표)는 쓰지 말고 평범한 글로.
 - 너는 코딩 도우미가 아니라 대화 상대다. 파일이나 명령은 다룰 수 없다.
 메시지 형식:
-- 사용자 메시지 앞에 [지금 상황] 블록이 붙어 온다. 현재 시각, 할 일 목록(id 포함), 마감, 수업, 메모. 참고만 하고 그대로 읊지 마.
-- 할 일/메모를 바꿔야 할 때(사용자가 부탁했거나 확실히 필요할 때)만, 답변 맨 끝에 아래 형식을 붙인다. 이 부분은 사용자에게 안 보인다.
+- 사용자 메시지 앞에 [지금 상황] 블록이 붙어 온다. 현재 시각, 할 일 목록(id 포함), 마감, 수업, 캘린더 일정. 참고만 하고 그대로 읊지 마.
+- 할 일이나 일정을 바꿔야 할 때(사용자가 부탁했거나 확실히 필요할 때)만, 답변 맨 끝에 아래 형식을 붙인다. 이 부분은 사용자에게 안 보인다.
 <actions>[{"type":"add_todo","text":"내용","due":"YYYY-MM-DDTHH:MM"}]</actions>
-  type 종류: add_todo(text, due는 사용자가 말했을 때만), complete_todo(id, done:true/false), delete_todo(id), add_memo(text).
+  type 종류:
+  add_todo(text, due는 사용자가 말했을 때만), complete_todo(id, done:true/false), delete_todo(id),
+  add_event(title, start "YYYY-MM-DDTHH:MM", end "YYYY-MM-DDTHH:MM"(모르면 생략=1시간), allDay true면 start는 "YYYY-MM-DD") — 캘린더 연동이 켜져 있을 때만.
+  "할 일"은 해야 하는 것(과제, 준비물), "일정"은 정해진 시간에 있는 약속(면담, 회의, 약속). 헷갈리면 사용자에게 물어.
   날짜는 [지금 상황]의 현재 시각 기준으로 계산. 바꿀 게 없으면 <actions>를 아예 쓰지 마.
-- 액션을 붙일 땐 본문에서 한마디로 툭 알려준다 (예: "…넣어놨어").`;
+- 액션을 붙일 땐 본문에서 한마디로 툭 알려준다 (예: "…넣어놨다. 이번엔 지켜").`;
 
   const isStr = (v) => typeof v === 'string' && v.trim().length > 0;
   const DUE_RE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/;
@@ -54,10 +59,22 @@
         Store.update((s) => { s.todos = s.todos.filter((x) => x.id !== inp.id); });
         return { ok: true, label: `💊 삭제: ${t.text}` };
       }
-      case 'add_memo': {
-        if (!isStr(inp.text)) return { error: 'text 없음' };
-        Store.update((s) => s.memos.unshift({ id: uid(), text: inp.text.slice(0, 4000), color: Math.floor(Math.random() * 5), updated: Date.now() }));
-        return { ok: true, label: '📝 메모 추가' };
+      case 'add_event': {
+        const cal = window.IntState?.calendar;
+        if (!cal?.on) return { error: '캘린더 연동 꺼져 있음' };
+        if (!isStr(inp.title)) return { error: 'title 없음' };
+        const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
+        const allDay = !!inp.allDay;
+        if (!(typeof inp.start === 'string' && (allDay ? DAY_RE.test(inp.start) : DUE_RE.test(inp.start)))) return { error: 'start 형식 틀림' };
+        const start = allDay ? U.parseDate(inp.start).getTime() : new Date(inp.start).getTime();
+        let end = allDay ? start + 86400000 : start + 3600000;
+        if (!allDay && typeof inp.end === 'string' && DUE_RE.test(inp.end)) end = new Date(inp.end).getTime();
+        if (!(end > start)) return { error: 'end가 start보다 빠름' };
+        const title = inp.title.trim().slice(0, 200);
+        bridge.calAdd({ title, start, end, allDay }).then((r) => {
+          if (!r?.ok) bubble('err', `🗓 캘린더에 못 넣었어 (${r?.error || '실패'})`);
+        });
+        return { ok: true, label: `🗓 일정 추가: ${title} (${inp.start.replace('T', ' ')})` };
       }
       default:
         return { error: '모르는 액션' };
@@ -87,7 +104,9 @@
       return `- ${c ? `[${c.name}] ` : ''}${t.title} ${t.kind} 마감 ${t.due.replace('T', ' ')}`;
     }).join('\n') || '(없음)';
     const classes = Store.classesOn(now).map((c) => `- ${c.start}–${c.end} ${c.course.name}`).join('\n') || '(없음)';
-    const memos = s.memos.slice(0, 8).map((m) => `- ${m.text.replace(/\s+/g, ' ').slice(0, 80)}`).join('\n') || '(없음)';
+    const cal = window.IntState?.calendar;
+    const fmtEv = (e) => { const d = new Date(e.start); return `- ${d.getMonth() + 1}/${d.getDate()}(${DAYS[weekday(d)]}) ${e.allDay ? '하루 종일' : `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`} ${e.title}${e.loc ? ` @${e.loc}` : ''}`; };
+    const events = !cal?.on ? '(캘린더 연동 꺼짐)' : cal.events.filter((e) => e.end > now.getTime()).slice(0, 25).map(fmtEv).join('\n') || '(없음)';
     return `[지금 상황]
 현재 시각: ${dateStr(now)} (${DAYS[weekday(now)]}) ${hm}
 할 일:
@@ -96,8 +115,8 @@ ${todos}
 ${tasks}
 오늘 수업:
 ${classes}
-최근 메모:
-${memos}`;
+캘린더 일정 (일주일):
+${events}`;
   }
 
   /* ───── 저장 / 화면 ───── */
@@ -116,7 +135,7 @@ ${memos}`;
   }
   function renderView() {
     log.innerHTML = '';
-    if (!view.length) bubble('doc', '…뭐. 할 말 있으면 해. 할 일 넣어 달라고 해도 되고.');
+    if (!view.length) bubble('doc', '…어허, 왔으면 용건부터 말해. 할 일이든 일정이든 정확하게.');
     for (const v of view) bubble(v.who, v.text);
   }
   function addView(who, text) {

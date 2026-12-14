@@ -1,4 +1,4 @@
-// 진료 차트 창: 상담 / 오늘 / 할 일 / 메모 (캐릭터와 따로 움직이는 창)
+// 진료 차트 창: 상담 / 오늘 / 할 일 / 연동 (캐릭터와 따로 움직이는 창)
 const $ = (s) => document.querySelector(s);
 const { esc, dday, ddayLabel, toMin, timeStr, dateStr, DAYS, weekday, uid } = U;
 const bridge = Store.api;
@@ -38,7 +38,9 @@ function renderToday() {
   const nowMin = now.getHours() * 60 + now.getMinutes();
   const classes = Store.classesOn(now);
   const tasks = Store.upcomingTasks(7);
-  const events = s.events.filter((e) => e.date === dateStr(now)).sort((a, b) => (a.time || '').localeCompare(b.time || ''));
+  const cal = window.IntState?.calendar;
+  const endToday = new Date(now); endToday.setHours(23, 59, 59, 999);
+  const events = (cal?.on ? cal.events : []).filter((e) => e.end > now.getTime() - 3600000 && e.start <= endToday.getTime());
 
   const classRows = classes.map((c) => {
     const st = toMin(c.start), en = toMin(c.end);
@@ -53,15 +55,20 @@ function renderToday() {
       <span class="main">${c ? `<b>${esc(c.name)}</b> ` : ''}${esc(t.title)}</span><span class="sub">${esc(t.kind)}</span></div>`;
   }).join('');
 
-  const eventRows = events.map((e) => `<div class="row" data-go="calendar"><span class="dot" style="background:${e.color}"></span>
-    <span class="main">${esc(e.title)}</span><span class="sub">${e.time || '하루 종일'}</span></div>`).join('');
+  const eventRows = events.map((e) => {
+    const st = new Date(e.start), en = new Date(e.end);
+    const cls = now >= st && now < en ? 'now' : now >= en ? 'past' : '';
+    return `<div class="row ${cls}"><span class="dot" style="background:#3b7dd8"></span>
+    <span class="main">${esc(e.title)}</span><span class="sub">${e.allDay ? '하루 종일' : `${timeStr(st)}–${timeStr(en)}`}${e.loc ? ' · ' + esc(e.loc) : ''}</span></div>`;
+  }).join('');
 
   $('#todayBox').innerHTML = `
     <div class="sec"><div class="sec-title">📚 오늘 수업 · ${now.getMonth() + 1}/${now.getDate()} (${DAYS[weekday(now)]})</div>
-      ${classRows || '<div class="empty">오늘은 수업이 없어요 🌿</div>'}</div>
+      ${classRows || '<div class="empty">오늘 수업 없음. 그렇다고 놀라는 날은 아니다</div>'}</div>
     <div class="sec"><div class="sec-title">📌 다가오는 마감 (7일)</div>
-      ${taskRows || '<div class="empty">급한 마감이 없어요 👍</div>'}</div>
-    ${eventRows ? `<div class="sec"><div class="sec-title">🗓 오늘 일정</div>${eventRows}</div>` : ''}`;
+      ${taskRows || '<div class="empty">급한 마감 없음. 방심은 금물</div>'}</div>
+    <div class="sec"><div class="sec-title">🗓 오늘 일정</div>
+      ${eventRows || (cal?.on ? '<div class="empty">오늘 일정 없음</div>' : '<div class="empty">🔗 연동 탭에서 캘린더를 켜면 여기 보여요</div>')}</div>`;
 }
 $('#todayBox').addEventListener('click', (e) => {
   const row = e.target.closest('[data-go]');
@@ -115,48 +122,69 @@ $('#todoForm').addEventListener('submit', (e) => {
 });
 $('#clearDone').addEventListener('click', () => Store.update((s) => { s.todos = s.todos.filter((t) => !t.done); }));
 
-/* ───────── 메모 ───────── */
-const fmt = (ts) => { const d = new Date(ts); return `${d.getMonth() + 1}/${d.getDate()} ${timeStr(d)}`; };
-const autosize = (ta) => { ta.style.height = 'auto'; ta.style.height = ta.scrollHeight + 'px'; };
+/* ───────── 연동 ───────── */
+window.IntState = { calendar: { on: false, events: [] }, notion: { connected: false } };
+const ERR = {
+  denied: '맥이 캘린더 접근을 막았어. 시스템 설정 → 개인정보 보호 및 보안 → 캘린더(또는 자동화)에서 K박사를 켜.',
+  not_mac: '맥에서만 돼.', failed: '캘린더를 못 읽었어. 다시 시도해 봐.',
+  no_token: '시크릿 키를 넣어.', bad_link: '데이터베이스 링크가 이상해. 데이터베이스 페이지에서 링크 복사한 거 맞아?',
+  bad_token: '시크릿 키가 틀렸어.', not_shared: '그 데이터베이스에 통합이 연결 안 돼 있어. 2번 단계 다시 해.',
+  rate: '노션이 잠깐 쉬래. 조금 있다 다시.', not_connected: '연결 안 됨',
+};
+const ago = (t) => { if (!t) return '아직 안 함'; const m = Math.round((Date.now() - t) / 60000); return m < 1 ? '방금' : m < 60 ? `${m}분 전` : `${Math.round(m / 60)}시간 전`; };
 
-function renderMemos() {
-  const s = Store.get();
-  const list = $('#memoList');
-  if (list.contains(document.activeElement)) return; // 입력 중엔 다시 그리지 않음
-  list.innerHTML = s.memos.length ? '' : '<div class="empty">아직 메모가 없어요 📝</div>';
-
-  for (const m of s.memos) {
-    const card = document.createElement('div');
-    card.className = `memo c${m.color}`;
-    card.innerHTML = `<textarea rows="2" placeholder="여기에 메모하세요…"></textarea>
-      <div class="memo-foot"><span>${fmt(m.updated)}</span><button class="del" title="삭제">🗑</button></div>`;
-    const ta = card.querySelector('textarea');
-    ta.value = m.text;
-    ta.addEventListener('input', () => {
-      Store.quietSave((st) => { const x = st.memos.find((y) => y.id === m.id); x.text = ta.value; x.updated = Date.now(); });
-      card.querySelector('.memo-foot span').textContent = fmt(Date.now());
-      autosize(ta);
-    });
-    card.querySelector('.del').addEventListener('click', () => {
-      if (m.text.trim() && !confirm('이 메모를 지울까요?')) return;
-      Store.update((st) => { st.memos = st.memos.filter((x) => x.id !== m.id); });
-    });
-    list.append(card);
-    requestAnimationFrame(() => autosize(ta));
+function renderLink() {
+  const { calendar: c, notion: n } = window.IntState;
+  $('#calToggle').textContent = c.on ? '끄기' : '켜기';
+  $('#calToggle').classList.toggle('ghost', c.on);
+  $('#calRefresh').hidden = !c.on;
+  $('#calState').textContent = !c.on ? '꺼져 있음' : c.loading ? '불러오는 중…' : c.error ? (ERR[c.error] || c.error) : `✅ 일주일 일정 ${c.events.length}개 · ${ago(c.updated)}`;
+  $('#calState').classList.toggle('bad', !!(c.on && c.error));
+  $('#notionOn').hidden = !n.connected;
+  $('#notionForm').hidden = n.connected;
+  if (n.connected) {
+    $('#notionState').textContent = n.lastError ? `⚠️ ${ERR[n.lastError] || n.lastError}` : `✅ "${n.dbTitle}" · 마지막 동기화 ${ago(n.lastSync)}`;
+    $('#notionState').classList.toggle('bad', !!n.lastError);
   }
 }
+function setInt(st) { if (st) window.IntState = st; renderLink(); renderToday(); }
 
-$('#addMemo').addEventListener('click', () => {
-  document.activeElement?.blur();
-  Store.update((s) => s.memos.unshift({ id: uid(), text: '', color: Math.floor(Math.random() * 5), updated: Date.now() }));
-  $('#memoList textarea')?.focus();
+$('#calToggle').addEventListener('click', async () => {
+  const on = !window.IntState.calendar.on;
+  $('#calState').textContent = on ? '맥이 권한을 물어보면 허용을 눌러…' : '';
+  await bridge.calEnable(on);
+  setInt(await bridge.intStatus());
+});
+$('#calRefresh').addEventListener('click', async () => { await bridge.calRefresh(); setInt(await bridge.intStatus()); });
+
+$('#notionForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  $('#notionConnect').disabled = true;
+  $('#notionMsg').textContent = '연결하는 중…';
+  const r = await bridge.notionConnect($('#notionToken').value, $('#notionLink').value);
+  $('#notionConnect').disabled = false;
+  if (r.ok) { $('#notionToken').value = ''; $('#notionLink').value = ''; $('#notionMsg').textContent = ''; window.Doc.smug(3000); }
+  else $('#notionMsg').textContent = `어허. ${ERR[r.error] || r.detail || r.error}`;
+  setInt(await bridge.intStatus());
+});
+$('#notionSync').addEventListener('click', async () => {
+  $('#notionState').textContent = '동기화 중…';
+  await bridge.notionSync();
+  setInt(await bridge.intStatus());
+});
+$('#notionOff').addEventListener('click', async () => {
+  if (!confirm('노션 연결을 끊을까? (양쪽 할 일은 그대로 남아)')) return;
+  await bridge.notionDisconnect();
+  setInt(await bridge.intStatus());
 });
 
 /* ───────── 시작 ───────── */
-function renderAll() { renderToday(); renderTodos(); renderMemos(); }
+function renderAll() { renderToday(); renderTodos(); renderLink(); }
 
 (async () => {
   await Store.init();
+  window.IntState = (await bridge.intStatus()) || window.IntState;
+  bridge.onIntChanged(setInt);
   Store.subscribe(renderAll);
   renderAll();
   const first = location.hash.slice(1);
