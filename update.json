@@ -1,14 +1,16 @@
 {
-  "version": 1,
+  "version": 2,
   "minShell": 1,
   "files": [
     "app.js",
+    "chat.js",
     "dashboard.css",
     "dashboard.html",
     "index.html",
     "store.js",
-    "style.css"
+    "style.css",
+    "vendor/anthropic-sdk.js"
   ],
-  "notes": "첫 버전",
+  "notes": "박사 캐릭터 + 진료 차트 + AI 상담",
   "date": "2026-12-14"
 }

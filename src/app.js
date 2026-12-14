@@ -1,9 +1,9 @@
-// 요정 창: 말풍선, 드래그, 빠른 패널(오늘 / 할 일 / 메모), 알림
+// 박사 창: 말풍선, 드래그, 진료 차트(상담 / 오늘 / 할 일 / 메모), 알림
 const $ = (s) => document.querySelector(s);
 const { esc, dday, ddayLabel, toMin, timeStr, dateStr, DAYS, weekday, uid } = U;
 const bridge = Store.api;
 let panelOpen = false;
-let currentTab = 'today';
+let currentTab = 'chat';
 
 /* ───────── 말풍선 ───────── */
 let bubbleTimer;
@@ -29,16 +29,19 @@ function greeting() {
   return '…자라 좀';
 }
 
-const chatter = ['…', '물 마셔', '할 일 했어?', '나 건드리지 마', '…피곤해', '눌러봐. 수첩 나옴', '딴짓하지 마', '…'];
+const chatter = ['…', '물 마셔', '할 일 했어?', '나 건드리지 마', '…피곤해', '눌러봐. 차트 나옴', '딴짓하지 마', '…'];
+const catTalk = ['…뭘 봐', '심심한 거 아니거든', '…흥', '할 말 있으면 눌러서 해', '…칭찬해도 돼'];
 
 function idleTalk() {
   const s = Store.get();
   const soon = Store.upcomingTasks(2)[0];
   const left = s.todos.filter((t) => !t.done).length;
   const r = Math.random();
-  if (soon && r < 0.4) say(`${soon.title} ${ddayLabel(dday(soon.due))}. 알지?`);
-  else if (left && r < 0.65) say(`할 일 ${left}개 남았는데`);
-  else say(chatter[Math.floor(Math.random() * chatter.length)]);
+  if (fairy.classList.contains('angry')) return;
+  if (soon && r < 0.35) { say(`${soon.title} ${ddayLabel(dday(soon.due))}. 알지?`); smug(); }
+  else if (left && r < 0.55) { say(`할 일 ${left}개 남았는데`); smug(); }
+  else if (r < 0.8) { setMood('cat', 10000); say(pick(catTalk)); }
+  else say(pick(chatter));
 }
 
 /* ───────── 알림 ───────── */
@@ -77,18 +80,35 @@ function lateItems(now = new Date()) {
   return items;
 }
 
-function setMood(m) {
-  fairy.classList.remove('angry', 'happy');
+const POSES = ['cross', 'point', 'glasses', 'back', 'v', 'poke'];
+function setPose(p) {
+  POSES.forEach((x) => fairy.classList.remove(`pose-${x}`));
+  fairy.classList.add(`pose-${p}`);
+}
+const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+let moodTimer;
+// 표정 + 포즈: 화남 → 삿대질, 기쁨 → 브이, 고양이 입 → 뒷짐 (가끔 브이/볼 콕)
+function setMood(m, ms) {
+  clearTimeout(moodTimer);
+  fairy.classList.remove('angry', 'happy', 'cat');
   if (m) fairy.classList.add(m);
+  setPose(m === 'angry' ? 'point' : m === 'happy' ? 'v' : m === 'cat' ? (Math.random() < 0.6 ? 'back' : pick(['v', 'poke'])) : 'cross');
+  if (ms) moodTimer = setTimeout(() => setMood(lateItems().length ? 'angry' : null), ms);
+}
+// 말할 때 가끔 안경 척
+function smug(ms = 4000) {
+  if (fairy.classList.contains('angry') || fairy.classList.contains('cat')) return;
+  setPose('glasses');
+  clearTimeout(moodTimer);
+  moodTimer = setTimeout(() => setMood(lateItems().length ? 'angry' : null), ms);
 }
 
 function scold(item) {
   if (panelOpen) return;
   lastScold = Date.now();
   bridge.comeHere();
-  setMood('angry');
+  setMood('angry', 9000);
   say(SCOLD, 9000, true);
-  setTimeout(() => { if (!lateItems().length) setMood(null); else setMood('angry'); }, 9000);
   if (item) {
     try {
       const n = new Notification(SCOLD, { body: `${item.label} — 시간 지났어` });
@@ -187,6 +207,7 @@ function togglePanel(force) {
       renderToday();
       animate('hop');
       if (currentTab === 'todo') $('#todoInput').focus();
+      if (currentTab === 'chat') { window.Chat?.opened(); }
     }
   }, panelOpen ? 60 : 0);
 }
@@ -200,6 +221,7 @@ document.querySelectorAll('.tab').forEach((tab) =>
     currentTab = tab.dataset.tab;
     document.querySelectorAll('.tab').forEach((t) => t.classList.toggle('active', t === tab));
     document.querySelectorAll('.tab-body').forEach((b) => (b.hidden = b.id !== `tab-${currentTab}`));
+    if (currentTab === 'chat') window.Chat?.opened();
   })
 );
 
@@ -247,7 +269,7 @@ function renderTodos() {
   const s = Store.get();
   const list = $('#todoList');
   list.innerHTML = '';
-  if (!s.todos.length) list.innerHTML = '<li class="empty" style="background:none">텅 비었음</li>';
+  if (!s.todos.length) list.innerHTML = '<li class="empty" style="background:none">처방 없음. …할 일 적어</li>';
 
   for (const t of s.todos) {
     const li = document.createElement('li');
@@ -261,8 +283,7 @@ function renderTodos() {
         const wasAngry = fairy.classList.contains('angry');
         animate(Store.get().todos.some((x) => !x.done) ? 'hop' : 'party');
         if (wasAngry && !lateItems().length) {
-          setMood('happy');
-          setTimeout(() => setMood(null), 4000);
+          setMood('happy', 4000);
         }
       }
     });
@@ -335,6 +356,9 @@ $('#addMemo').addEventListener('click', () => {
 
 /* ───────── 시작 ───────── */
 function renderAll() { renderToday(); renderTodos(); renderMemos(); }
+
+window.Doc = { say, setMood, smug, togglePanel, get panelOpen() { return panelOpen; } };
+$('#chartDate').textContent = `${new Date().getMonth() + 1}/${new Date().getDate()}`;
 
 (async () => {
   await Store.init();
