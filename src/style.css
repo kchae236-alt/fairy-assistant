@@ -117,7 +117,7 @@ body {
   width: 340px;
   flex: 1;
   min-height: 0;
-  margin: 14px 10px 0;
+  margin: 34px 10px 0;
   display: flex;
   flex-direction: column;
   background: #fdfcf7;
@@ -270,3 +270,9 @@ li:hover .del, .memo:hover .del { opacity: 1; }
 .add-btn.ghost { background: #fff; color: #3b7dd8; border: 1.5px solid #3b7dd8; }
 .muted.small { font-size: 10.5px; margin: 0; }
 .setup-code { font-family: ui-monospace, Menlo, monospace; background: #eef1f5; padding: 1px 5px; border-radius: 4px; user-select: all; }
+
+/* ───────── 진료 차트 창 ───────── */
+body.chart-page { justify-content: stretch; align-items: stretch; }
+.chart-page .panel { width: auto; flex: 1; margin: 30px 10px 12px; }
+.drag, .clip { -webkit-app-region: drag; cursor: grab; }
+.drag button, .drag input { -webkit-app-region: no-drag; }

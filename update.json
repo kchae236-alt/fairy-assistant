@@ -1,8 +1,10 @@
 {
-  "version": 3,
-  "minShell": 2,
+  "version": 4,
+  "minShell": 3,
   "files": [
     "app.js",
+    "chart.html",
+    "chart.js",
     "chat.js",
     "dashboard.css",
     "dashboard.html",
@@ -10,6 +12,6 @@
     "store.js",
     "style.css"
   ],
-  "notes": "K박사 + Claude Code(구독)로 상담",
+  "notes": "진료 차트를 캐릭터와 따로 움직이는 창으로",
   "date": "2026-12-14"
 }

@@ -19,4 +19,9 @@ contextBridge.exposeInMainWorld('api', {
   claudeAsk: (req) => ipcRenderer.invoke('claude:ask', req),
   onClaudeDelta: (fn) => ipcRenderer.on('claude:delta', (_e, d) => fn(d)),
   claudeLogin: () => ipcRenderer.invoke('claude:login'),
+  chartToggle: (tab) => ipcRenderer.send('chart:toggle', tab),
+  chartHide: () => ipcRenderer.send('chart:hide'),
+  onChartShown: (fn) => ipcRenderer.on('chart:shown', (_e, tab) => fn(tab)),
+  relay: (msg) => ipcRenderer.send('relay', msg),
+  onRelay: (fn) => ipcRenderer.on('relay', (_e, m) => fn(m)),
 });

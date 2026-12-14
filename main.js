@@ -18,7 +18,7 @@ app.on('second-instance', () => openDashboard());
 const SMALL = { width: 170, height: 240 };
 const LARGE = { width: 360, height: 680 };
 
-let fairyWin, dashWin;
+let fairyWin, dashWin, chartWin;
 let expanded = false;
 let state = {};
 
@@ -54,14 +54,14 @@ function dailyBackup() {
 }
 
 function broadcast(exceptSender) {
-  for (const w of [fairyWin, dashWin]) {
+  for (const w of [fairyWin, dashWin, chartWin]) {
     if (w && !w.isDestroyed() && w.webContents !== exceptSender) w.webContents.send('data:changed', state);
   }
 }
 
 ipcMain.handle('data:load', () => state);
 ipcMain.on('data:save', (e, incoming) => {
-  state = { ...incoming, pos: state.pos };
+  state = { ...incoming, pos: state.pos, chartPos: state.chartPos };
   writeState();
   broadcast(e.sender);
 });
@@ -148,6 +148,57 @@ function setExpanded(next) {
 }
 
 ipcMain.on('panel:set', (_e, open) => setExpanded(open));
+
+/* ───────── 진료 차트 창 (캐릭터와 따로 움직임) ───────── */
+const CHART = { width: 370, height: 640 };
+function chartBounds() {
+  const fb = fairyWin.getBounds();
+  const wa = screen.getDisplayMatching(fb).workArea;
+  const h = Math.min(CHART.height, wa.height - 8);
+  if (state.chartPos) return clampToScreen({ ...state.chartPos, width: CHART.width, height: h });
+  // 처음엔 캐릭터 옆 (공간이 있는 쪽)
+  const left = fb.x - CHART.width - 4 >= wa.x;
+  return clampToScreen({
+    x: left ? fb.x - CHART.width - 4 : fb.x + fb.width + 4,
+    y: fb.y + fb.height - h,
+    width: CHART.width, height: h,
+  });
+}
+function showChart(tab) {
+  if (!chartWin || chartWin.isDestroyed()) {
+    chartWin = new BrowserWindow({
+      ...chartBounds(),
+      show: false, transparent: true, frame: false, resizable: false, hasShadow: false,
+      alwaysOnTop: true, skipTaskbar: true, backgroundColor: '#00000000', acceptFirstMouse: true,
+      webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true },
+    });
+    chartWin.setAlwaysOnTop(true, 'floating');
+    chartWin.setVisibleOnAllWorkspaces(true);
+    chartWin.on('moved', () => {
+      const b = chartWin.getBounds();
+      state.chartPos = { x: b.x, y: b.y };
+      writeState();
+    });
+    chartWin.on('closed', () => { chartWin = null; });
+    chartWin.loadFile(uiFile('chart.html'), tab ? { hash: tab } : undefined);
+    chartWin.once('ready-to-show', () => { chartWin.show(); app.focus({ steal: true }); chartWin.focus(); });
+    return;
+  }
+  chartWin.setBounds(clampToScreen(chartWin.getBounds()));
+  chartWin.show();
+  app.focus({ steal: true });
+  chartWin.focus();
+  chartWin.webContents.send('chart:shown', tab || null);
+}
+const chartOpen = () => !!(chartWin && !chartWin.isDestroyed() && chartWin.isVisible());
+ipcMain.on('chart:toggle', (_e, tab) => { if (chartOpen() && !tab) chartWin.hide(); else showChart(tab); });
+ipcMain.on('chart:hide', () => { if (chartOpen()) chartWin.hide(); });
+// 창끼리 메시지 전달 (차트 → 캐릭터 표정 등)
+ipcMain.on('relay', (e, msg) => {
+  for (const w of [fairyWin, chartWin, dashWin]) {
+    if (w && !w.isDestroyed() && w.webContents !== e.sender) w.webContents.send('relay', msg);
+  }
+});
 
 /* ───────── 화면 날아다니기 ───────── */
 const fly = { target: null, rest: 60, dragging: false, hold: false, urgent: false, vx: 0, vy: 0 };
@@ -260,7 +311,7 @@ ipcMain.on('dash:open', (_e, page) => openDashboard(page));
 ipcMain.on('menu:show', () => {
   const login = app.getLoginItemSettings().openAtLogin;
   Menu.buildFromTemplate([
-    { label: expanded ? '진료 차트 닫기' : '진료 차트 열기', click: () => fairyWin.webContents.send('panel:toggle') },
+    { label: chartOpen() ? '진료 차트 닫기' : '진료 차트 열기', click: () => (chartOpen() ? chartWin.hide() : showChart()) },
     { label: '화면 날아다니기', type: 'checkbox', checked: wanderOn(), click: () => { state.wander = !wanderOn(); writeState(); } },
     { type: 'separator' },
     { label: '컴퓨터 켤 때 같이 실행', type: 'checkbox', checked: login, click: () => app.setLoginItemSettings({ openAtLogin: !login }) },
@@ -288,6 +339,7 @@ function reloadUi() {
     fairyWin.loadFile(uiFile('index.html'));
   }
   if (dashWin && !dashWin.isDestroyed()) dashWin.loadFile(uiFile('dashboard.html'));
+  if (chartWin && !chartWin.isDestroyed()) chartWin.destroy();
 }
 
 async function checkUpdate(manual = false) {
@@ -299,7 +351,7 @@ async function checkUpdate(manual = false) {
     return;
   }
   if (r.status === 'updated') {
-    if (!manual && expanded) return; // 수첩 쓰는 중이면 다음에 적용
+    if (!manual && (expanded || chartOpen())) return; // 차트 쓰는 중이면 다음에 적용
     reloadUi();
     if (manual) dialog.showMessageBox({ message: `업데이트 완료! (화면 v${r.version})`, detail: r.notes });
   } else if (manual) {

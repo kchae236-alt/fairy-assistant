@@ -7,56 +7,7 @@
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <section id="panel" class="panel" hidden>
-    <div class="clip"><span class="clip-ring"></span></div>
-    <header class="panel-head">
-      <div class="chart-title">진 료 차 트</div>
-      <div class="chart-meta"><span>환자: <b>나</b></span><span>담당: <b>K박사</b></span><span id="chartDate"></span></div>
-      <button id="closeBtn" class="icon-btn" title="닫기 (Esc)">×</button>
-    </header>
-    <nav class="tabs">
-      <button class="tab active" data-tab="chat">💬 상담</button>
-      <button class="tab" data-tab="today">📋 오늘</button>
-      <button class="tab" data-tab="todo">💊 할 일 <span id="todoBadge" class="badge"></span></button>
-      <button class="tab" data-tab="memo">📝 메모</button>
-    </nav>
 
-    <div id="tab-chat" class="tab-body chat-body">
-      <div id="setupCard" class="key-setup" hidden>
-        <p class="key-title" id="setupTitle"></p>
-        <p class="muted" id="setupText"></p>
-        <div class="setup-btns"><button id="setupLogin" class="add-btn">터미널 열기</button><button id="setupRetry" class="add-btn ghost">다시 시도</button></div>
-      </div>
-      <div id="chatLog" class="chat-log"></div>
-      <form id="chatForm" class="chat-form">
-        <textarea id="chatInput" rows="1" placeholder="K박사한테 말 걸기… (Enter 전송)"></textarea>
-        <button type="submit" id="chatSend" class="add-btn">전송</button>
-      </form>
-      <div class="chat-tools"><button id="chatClear" class="text-btn">대화 지우기</button><span class="muted small">Claude 구독으로 대답함</span></div>
-    </div>
-
-    <div id="tab-today" class="tab-body" hidden>
-      <div id="todayBox"></div>
-      <button id="openDash" class="add-btn wide dash-btn" hidden>📚 대학생활 수첩 열기</button>
-    </div>
-
-    <div id="tab-todo" class="tab-body" hidden>
-      <div class="progress"><div id="progressBar"></div></div>
-      <p id="progressText" class="muted"></p>
-      <form id="todoForm" class="todo-form">
-        <input id="todoInput" type="text" placeholder="할 일을 적고 Enter" autocomplete="off" />
-        <input id="todoTime" type="time" title="언제까지? (비워두면 마감 없음)" />
-        <button type="submit" class="add-btn">추가</button>
-      </form>
-      <ul id="todoList" class="todo-list"></ul>
-      <button id="clearDone" class="text-btn">완료한 일 지우기</button>
-    </div>
-
-    <div id="tab-memo" class="tab-body" hidden>
-      <button id="addMemo" class="add-btn wide">+ 새 메모</button>
-      <div id="memoList" class="memo-list"></div>
-    </div>
-  </section>
 
   <div id="fairyZone" class="fairy-zone">
     <div id="bubble" class="bubble"></div>
@@ -228,6 +179,5 @@
 
   <script src="store.js"></script>
   <script src="app.js"></script>
-  <script src="chat.js"></script>
 </body>
 </html>
