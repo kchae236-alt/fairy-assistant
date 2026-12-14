@@ -1,0 +1,320 @@
+const { app, BrowserWindow, ipcMain, Menu, screen, dialog } = require('electron');
+const path = require('path');
+const fs = require('fs');
+const updater = require('./updater');
+const uiFile = (f) => path.join(updater.current().dir, f);
+
+if (process.platform === 'linux') {
+  app.commandLine.appendSwitch('enable-transparent-visuals');
+  app.disableHardwareAcceleration();
+}
+app.setAppUserModelId('local.fairy.assistant'); // Windows 알림용
+
+// 같은 앱을 두 번 켜면 기존 창을 보여준다
+if (!app.requestSingleInstanceLock()) app.quit();
+app.on('second-instance', () => openDashboard());
+
+const SMALL = { width: 170, height: 240 };
+const LARGE = { width: 360, height: 680 };
+
+let fairyWin, dashWin;
+let expanded = false;
+let state = {};
+
+/* ───────── 데이터 저장 ───────── */
+const userDir = () => app.getPath('userData');
+const dataFile = () => path.join(userDir(), 'fairy-data.json');
+
+function readState() {
+  try { return JSON.parse(fs.readFileSync(dataFile(), 'utf8')); } catch { return {}; }
+}
+
+let writeTimer;
+function writeState(now = false) {
+  clearTimeout(writeTimer);
+  const doWrite = () => {
+    fs.mkdirSync(userDir(), { recursive: true });
+    const tmp = dataFile() + '.tmp';
+    fs.writeFileSync(tmp, JSON.stringify(state, null, 1));
+    fs.renameSync(tmp, dataFile()); // 쓰다가 꺼져도 파일이 깨지지 않게
+  };
+  if (now) doWrite(); else writeTimer = setTimeout(doWrite, 300);
+}
+
+// 하루 한 번 자동 백업, 최근 30개 보관
+function dailyBackup() {
+  if (!fs.existsSync(dataFile())) return;
+  const dir = path.join(userDir(), 'backups');
+  fs.mkdirSync(dir, { recursive: true });
+  const name = `fairy-${new Date().toISOString().slice(0, 10)}.json`;
+  if (!fs.existsSync(path.join(dir, name))) fs.copyFileSync(dataFile(), path.join(dir, name));
+  const files = fs.readdirSync(dir).filter((f) => f.endsWith('.json')).sort();
+  for (const f of files.slice(0, Math.max(0, files.length - 30))) fs.unlinkSync(path.join(dir, f));
+}
+
+function broadcast(exceptSender) {
+  for (const w of [fairyWin, dashWin]) {
+    if (w && !w.isDestroyed() && w.webContents !== exceptSender) w.webContents.send('data:changed', state);
+  }
+}
+
+ipcMain.handle('data:load', () => state);
+ipcMain.on('data:save', (e, incoming) => {
+  state = { ...incoming, pos: state.pos };
+  writeState();
+  broadcast(e.sender);
+});
+
+ipcMain.on('data:export', async (e) => {
+  const win = BrowserWindow.fromWebContents(e.sender);
+  const { canceled, filePath } = await dialog.showSaveDialog(win, {
+    title: '포롱이 데이터 백업',
+    defaultPath: `포롱이-백업-${new Date().toISOString().slice(0, 10)}.json`,
+    filters: [{ name: 'JSON', extensions: ['json'] }],
+  });
+  if (!canceled) fs.writeFileSync(filePath, JSON.stringify(state, null, 1));
+});
+
+ipcMain.on('data:import', async (e) => {
+  const win = BrowserWindow.fromWebContents(e.sender);
+  const { canceled, filePaths } = await dialog.showOpenDialog(win, {
+    title: '백업 파일 불러오기',
+    filters: [{ name: 'JSON', extensions: ['json'] }],
+    properties: ['openFile'],
+  });
+  if (canceled) return;
+  try {
+    const data = JSON.parse(fs.readFileSync(filePaths[0], 'utf8'));
+    const ok = await dialog.showMessageBox(win, {
+      type: 'warning', buttons: ['불러오기', '취소'], defaultId: 1,
+      message: '지금 데이터를 백업 파일 내용으로 바꿀까요?',
+      detail: '현재 데이터는 자동 백업 폴더에 한 번 더 저장해 둘게요.',
+    });
+    if (ok.response !== 0) return;
+    const dir = path.join(userDir(), 'backups');
+    fs.mkdirSync(dir, { recursive: true });
+    fs.writeFileSync(path.join(dir, `before-import-${Date.now()}.json`), JSON.stringify(state));
+    state = { ...data, pos: state.pos };
+    writeState(true);
+    broadcast(null);
+  } catch (err) {
+    dialog.showErrorBox('불러오기 실패', '올바른 포롱이 백업 파일이 아니에요.\n' + err.message);
+  }
+});
+
+/* ───────── 요정 창 ───────── */
+function clampToScreen(b) {
+  const wa = screen.getDisplayMatching(b).workArea;
+  b.x = Math.min(Math.max(b.x, wa.x), wa.x + wa.width - b.width);
+  b.y = Math.min(Math.max(b.y, wa.y), wa.y + wa.height - b.height);
+  return b;
+}
+
+function createFairy() {
+  const wa = screen.getPrimaryDisplay().workArea;
+  const saved = state.pos;
+  const start = clampToScreen({
+    x: saved ? saved.x : wa.x + wa.width - SMALL.width - 40,
+    y: saved ? saved.y : wa.y + wa.height - SMALL.height - 40,
+    ...SMALL,
+  });
+  fairyWin = new BrowserWindow({
+    ...start,
+    transparent: true, frame: false, resizable: false, hasShadow: false,
+    acceptFirstMouse: true, // 맥: 앱이 비활성이어도 첫 클릭부터 받기
+    alwaysOnTop: true, skipTaskbar: true, backgroundColor: '#00000000',
+    webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true },
+  });
+  fairyWin.setAlwaysOnTop(true, 'floating');
+  fairyWin.setVisibleOnAllWorkspaces(true);
+  fairyWin.loadFile(uiFile('index.html'));
+}
+
+function setExpanded(next) {
+  if (next === expanded) return;
+  const b = fairyWin.getBounds();
+  const size = next ? LARGE : SMALL;
+  expanded = next;
+  // resizable:false 창은 맥에서 크기 변경이 무시될 때가 있어 잠깐 풀었다가 다시 잠근다
+  fairyWin.setResizable(true);
+  fairyWin.setBounds(clampToScreen({
+    x: Math.round(b.x + b.width / 2 - size.width / 2),
+    y: b.y + b.height - size.height,
+    ...size,
+  }));
+  fairyWin.setResizable(false);
+  if (next) { app.focus({ steal: true }); fairyWin.focus(); }
+}
+
+ipcMain.on('panel:set', (_e, open) => setExpanded(open));
+
+/* ───────── 화면 날아다니기 ───────── */
+const fly = { target: null, rest: 60, dragging: false, hold: false, urgent: false, vx: 0, vy: 0 };
+const wanderOn = () => state.wander !== false;
+
+function randomTarget() {
+  const wa = screen.getDisplayMatching(fairyWin.getBounds()).workArea;
+  return {
+    x: wa.x + Math.random() * (wa.width - SMALL.width),
+    y: wa.y + Math.random() * (wa.height - SMALL.height),
+  };
+}
+
+function flyTick() {
+  if (!fairyWin || fairyWin.isDestroyed() || expanded || fly.dragging || fly.hold) return;
+  if (!wanderOn() && !fly.urgent) return;
+  if (fly.rest > 0) { fly.rest--; return; }
+  if (!fly.target) fly.target = randomTarget();
+
+  const [x, y] = fairyWin.getPosition();
+  const dx = fly.target.x - x, dy = fly.target.y - y;
+  const dist = Math.hypot(dx, dy);
+  if (dist < 3) {
+    fly.target = null;
+    fly.vx = fly.vy = 0;
+    fly.rest = 30 * (fly.urgent ? 10 : 4 + Math.random() * 14); // 혼낼 땐 10초, 평소엔 4~18초 쉬기
+    fly.urgent = false;
+    fairyWin.webContents.send('fly:state', { flying: false, dir: 0 });
+    return;
+  }
+  const max = fly.urgent ? 14 : 3.2;
+  const speed = Math.min(max, dist / 12 + 0.8);
+  // 부드럽게 방향 바꾸기
+  fly.vx += (dx / dist * speed - fly.vx) * 0.12;
+  fly.vy += (dy / dist * speed - fly.vy) * 0.12;
+  fairyWin.setPosition(Math.round(x + fly.vx), Math.round(y + fly.vy));
+  fairyWin.webContents.send('fly:state', { flying: true, dir: Math.sign(fly.vx) });
+}
+setInterval(flyTick, 33);
+
+// 혼낼 때: 화면 한가운데로 날아온다
+ipcMain.on('fly:come', () => {
+  if (expanded) return;
+  const wa = screen.getDisplayMatching(fairyWin.getBounds()).workArea;
+  fly.target = { x: wa.x + wa.width / 2 - SMALL.width / 2, y: wa.y + wa.height / 2 - SMALL.height / 2 };
+  fly.urgent = true;
+  fly.rest = 0;
+});
+// 마우스를 올리면 멈춰서 누르기 쉽게
+ipcMain.on('fly:hold', (_e, on) => { fly.hold = on; });
+
+// 드래그: 실제 커서 위치로 판정 (창이 움직이는 중에도 정확)
+let drag = null;
+ipcMain.on('drag:start', () => {
+  if (drag) clearInterval(drag.timer);
+  const c = screen.getCursorScreenPoint();
+  const [x, y] = fairyWin.getPosition();
+  fly.dragging = true;
+  fly.target = null;
+  drag = { cx: c.x, cy: c.y, x, y, moved: false };
+  drag.timer = setInterval(() => {
+    const p = screen.getCursorScreenPoint();
+    const dx = p.x - drag.cx, dy = p.y - drag.cy;
+    if (!drag.moved && Math.hypot(dx, dy) < 6) return;
+    drag.moved = true;
+    fairyWin.setPosition(Math.round(drag.x + dx), Math.round(drag.y + dy));
+  }, 16);
+});
+ipcMain.handle('drag:end', () => {
+  fly.dragging = false;
+  if (!drag) return false;
+  clearInterval(drag.timer);
+  const moved = drag.moved;
+  drag = null;
+  if (moved) {
+    fly.rest = 30 * 20; // 옮겨주면 20초는 그 자리에 있기
+    const b = clampToScreen(fairyWin.getBounds());
+    fairyWin.setBounds(b);
+    const p = expanded
+      ? { x: b.x + b.width / 2 - SMALL.width / 2, y: b.y + b.height - SMALL.height }
+      : { x: b.x, y: b.y };
+    state.pos = { x: Math.round(p.x), y: Math.round(p.y) };
+    writeState();
+  }
+  return moved;
+});
+
+/* ───────── 대학생활 수첩 창 ───────── */
+function openDashboard(page) {
+  // 수첩 창은 아직 만드는 중
+  if (!fs.existsSync(uiFile('dashboard.js'))) return;
+  if (dashWin && !dashWin.isDestroyed()) {
+    if (dashWin.isMinimized()) dashWin.restore();
+    dashWin.show();
+    dashWin.focus();
+    if (page) dashWin.webContents.send('dash:goto', page);
+    return;
+  }
+  dashWin = new BrowserWindow({
+    width: 1180, height: 780, minWidth: 900, minHeight: 600,
+    title: '포롱이의 대학생활 수첩',
+    backgroundColor: '#fffaf7',
+    autoHideMenuBar: true,
+    webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true },
+  });
+  dashWin.loadFile(uiFile('dashboard.html'), page ? { hash: page } : undefined);
+}
+ipcMain.on('dash:open', (_e, page) => openDashboard(page));
+
+ipcMain.on('menu:show', () => {
+  const login = app.getLoginItemSettings().openAtLogin;
+  Menu.buildFromTemplate([
+    { label: expanded ? '빠른 패널 닫기' : '빠른 패널 열기', click: () => fairyWin.webContents.send('panel:toggle') },
+    { label: '화면 날아다니기', type: 'checkbox', checked: wanderOn(), click: () => { state.wander = !wanderOn(); writeState(); } },
+    { type: 'separator' },
+    { label: '컴퓨터 켤 때 같이 실행', type: 'checkbox', checked: login, click: () => app.setLoginItemSettings({ openAtLogin: !login }) },
+    { label: `업데이트 확인 (화면 v${updater.current().version})`, click: () => checkUpdate(true) },
+    { label: '백업 폴더 열기', click: () => require('electron').shell.openPath(path.join(userDir(), 'backups')) },
+    { type: 'separator' },
+    { label: '포롱이 보내주기 (종료)', click: () => app.quit() },
+  ]).popup({ window: fairyWin });
+});
+
+/* ───────── 자동 업데이트 ───────── */
+function reloadUi() {
+  if (fairyWin && !fairyWin.isDestroyed()) {
+    setExpanded(false);
+    fairyWin.loadFile(uiFile('index.html'));
+  }
+  if (dashWin && !dashWin.isDestroyed()) dashWin.loadFile(uiFile('dashboard.html'));
+}
+
+async function checkUpdate(manual = false) {
+  let r;
+  try {
+    r = await updater.check();
+  } catch (err) {
+    if (manual) dialog.showErrorBox('업데이트 확인 실패', `인터넷 연결을 확인해 줘.\n${err.message}`);
+    return;
+  }
+  if (r.status === 'updated') {
+    if (!manual && expanded) return; // 수첩 쓰는 중이면 다음에 적용
+    reloadUi();
+    if (manual) dialog.showMessageBox({ message: `업데이트 완료! (화면 v${r.version})`, detail: r.notes });
+  } else if (manual) {
+    const msg = {
+      latest: `이미 최신이야 (화면 v${r.version})`,
+      reinstall: '이번 업데이트는 앱을 새로 받아서 설치해야 해.',
+      off: '업데이트 받을 저장소가 아직 설정 안 됐어.',
+    }[r.status];
+    dialog.showMessageBox({ message: msg });
+  }
+}
+
+app.whenReady().then(async () => {
+  state = readState();
+  try { dailyBackup(); } catch (err) { console.error('backup failed', err); }
+  // 켤 때 최대 4초 동안 업데이트 확인 후 창 띄우기 (인터넷 없으면 그냥 켜짐)
+  await Promise.race([updater.check().catch((e) => console.error('update', e.message)), new Promise((r) => setTimeout(r, 4000))]);
+  setTimeout(createFairy, process.platform === 'linux' ? 300 : 0);
+  setInterval(() => checkUpdate(false), 3 * 60 * 60 * 1000); // 3시간마다
+});
+// 수첩 창을 닫아도 요정은 남아 있다
+app.on('window-all-closed', () => {});
+app.on('before-quit', () => {
+  if (fairyWin && !fairyWin.isDestroyed() && !expanded) {
+    const b = fairyWin.getBounds();
+    state.pos = { x: b.x, y: b.y };
+  }
+  writeState(true);
+});

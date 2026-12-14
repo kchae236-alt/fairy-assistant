@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'" />
+  <title>포롱이</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <section id="panel" class="panel" hidden>
+    <header class="panel-head">
+      <span class="panel-title">📒 수첩</span>
+      <button id="closeBtn" class="icon-btn" title="닫기 (Esc)">×</button>
+    </header>
+    <nav class="tabs">
+      <button class="tab active" data-tab="today">오늘</button>
+      <button class="tab" data-tab="todo">할 일 <span id="todoBadge" class="badge"></span></button>
+      <button class="tab" data-tab="memo">메모</button>
+    </nav>
+
+    <div id="tab-today" class="tab-body">
+      <div id="todayBox"></div>
+      <button id="openDash" class="add-btn wide dash-btn" hidden>📚 대학생활 수첩 열기</button>
+    </div>
+
+    <div id="tab-todo" class="tab-body" hidden>
+      <div class="progress"><div id="progressBar"></div></div>
+      <p id="progressText" class="muted"></p>
+      <form id="todoForm" class="todo-form">
+        <input id="todoInput" type="text" placeholder="할 일을 적고 Enter" autocomplete="off" />
+        <input id="todoTime" type="time" title="언제까지? (비워두면 마감 없음)" />
+        <button type="submit" class="add-btn">추가</button>
+      </form>
+      <ul id="todoList" class="todo-list"></ul>
+      <button id="clearDone" class="text-btn">완료한 일 지우기</button>
+    </div>
+
+    <div id="tab-memo" class="tab-body" hidden>
+      <button id="addMemo" class="add-btn wide">+ 새 메모</button>
+      <div id="memoList" class="memo-list"></div>
+    </div>
+  </section>
+
+  <div id="fairyZone" class="fairy-zone">
+    <div id="bubble" class="bubble"></div>
+    <div id="fairy" class="fairy" title="클릭: 수첩 · 드래그: 옮기기 · 우클릭: 메뉴">
+      <div class="body">
+        <svg id="char" viewBox="0 0 100 192" width="92" height="177" aria-label="근육맨 요정" stroke="#3a2a2a" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5">
+          <defs>
+            <linearGradient id="wingG" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#dff5ff" stop-opacity="0.95" />
+              <stop offset="100%" stop-color="#ecd9ff" stop-opacity="0.75" />
+            </linearGradient>
+          </defs>
+        
+          <!-- 날개 -->
+          <g class="wing wing-l" stroke="#9fcbe8" stroke-width="1.2">
+            <ellipse cx="24" cy="58" rx="20" ry="12" transform="rotate(-32 24 58)" fill="url(#wingG)" />
+            <ellipse cx="26" cy="84" rx="13" ry="8" transform="rotate(28 26 84)" fill="url(#wingG)" />
+          </g>
+          <g class="wing wing-r" stroke="#9fcbe8" stroke-width="1.2">
+            <ellipse cx="76" cy="58" rx="20" ry="12" transform="rotate(32 76 58)" fill="url(#wingG)" />
+            <ellipse cx="74" cy="84" rx="13" ry="8" transform="rotate(-28 74 84)" fill="url(#wingG)" />
+          </g>
+        
+          <!-- 다리 -->
+          <path d="M37 120 C32 138 35 158 38.5 175 L47 175 C47 158 49.5 140 49.5 122 Z" fill="#f5c9a6" />
+          <path d="M63 120 C68 138 65 158 61.5 175 L53 175 C53 158 50.5 140 50.5 122 Z" fill="#f5c9a6" />
+          <path d="M37 150 C40 155 40.5 162 39.5 168 M63 150 C60 155 59.5 162 60.5 168 M40 136 C43 140 45 140 47 137 M60 136 C57 140 55 140 53 137" fill="none" stroke-width="0.9" />
+          <!-- 발레 슈즈 -->
+          <path d="M39.5 170 l7 4 M46.5 170 l-7 4 M53.5 170 l7 4 M60.5 170 l-7 4" stroke="#ff7fb3" stroke-width="1.1" />
+          <ellipse cx="42" cy="177.5" rx="7" ry="3.6" fill="#ff8fc0" />
+          <ellipse cx="58" cy="177.5" rx="7" ry="3.6" fill="#ff8fc0" />
+        
+          <!-- 몸통 (역삼각형) -->
+          <path d="M43 53 L42 63 L58 63 L57 53 Z" fill="#f5c9a6" />
+          <path d="M27 68 C29 61 39 59 50 60 C61 59 71 61 73 68 C74 82 67 98 63.5 113 L36.5 113 C33 98 26 82 27 68 Z" fill="#f5c9a6" />
+          <path d="M37 75 Q43.5 82 50 77.5 Q56.5 82 63 75 M50 67 L50 78" fill="none" stroke-width="1" />
+          <!-- 분홍 레오타드 -->
+          <path d="M34.5 84 C41 88.5 59 88.5 65.5 84 C64 96 63.5 104 63.5 113 L36.5 113 C36.5 104 36 96 34.5 84 Z" fill="#ff8fc0" />
+          <path d="M38.5 85 L40 62.5 M61.5 85 L60 62.5" stroke="#ff8fc0" stroke-width="3" />
+          <path d="M45 94 h10 M45.5 100 h9 M50 89 v20" stroke="#e8669e" stroke-width="0.9" fill="none" />
+        
+          <!-- 튜튜 -->
+          <path d="M28 111 Q50 103 72 111 L82 126 Q77 121.5 71.5 127 Q66 121.5 61 127 Q55.5 121.5 50 127 Q44.5 121.5 39 127 Q34 121.5 28.5 127 Q23 121.5 18 126 Z" fill="#ffc2dc" stroke="#ef8fb8" />
+          <path d="M31 111 Q50 105 69 111 L75 120 Q70 117 65.5 121 Q61 117 56 121 Q53 117 50 121 Q47 117 44 121 Q39 117 34.5 121 Q30 117 25 120 Z" fill="#ffd9e9" stroke="#ef8fb8" stroke-width="1" />
+          <path d="M36 110 Q50 106 64 110 L64 113.5 Q50 110 36 113.5 Z" fill="#ff7fb3" stroke="none" />
+        
+          <!-- 왼팔 (허리에 손) -->
+          <path d="M22.5 64.5 C13 70 12.5 88 17 95 L26.5 97 C28.5 88 30 79 32 71 Z" fill="#f5c9a6" />
+          <path d="M17 92 C19 102 27 108.5 35.5 111 L38 104.5 C32 102.5 27.5 98 26.5 92 Z" fill="#f5c9a6" />
+          <circle cx="37.5" cy="107.5" r="4.2" fill="#f5c9a6" />
+          <path d="M18 78 C20 82 23 83 26 82" fill="none" stroke-width="0.9" />
+          <circle cx="26" cy="69" r="7.5" fill="#f5c9a6" />
+        
+          <!-- 오른팔 (알통 + 요술봉) -->
+          <circle cx="74" cy="69" r="7.5" fill="#f5c9a6" />
+          <path d="M68 66 C75 55 89 58 93 67 C93.5 74 87 78 79 77 C74.5 76.5 70.5 74.5 68 72 Z" fill="#f5c9a6" />
+          <path d="M76 61.5 C80 59 85 60 87 63" fill="none" stroke-width="0.9" />
+          <g class="wand">
+            <line x1="88" y1="44" x2="95" y2="22" stroke="#c9a86a" stroke-width="2.2" />
+            <path class="wand-star" d="M95.5 9 l2.7 5.8 6.2 .7 -4.6 4.2 1.3 6.2 -5.6-3.1 -5.5 3.1 1.3-6.2 -4.7-4.2 6.3-.7 z" fill="#ffe066" stroke="#e0b400" stroke-width="0.8" />
+          </g>
+          <path d="M84.5 72 C90 63 92 55 90.5 47 L83.5 47 C84 55 82 63 79 69.5 Z" fill="#f5c9a6" />
+          <circle cx="87" cy="45" r="5" fill="#f5c9a6" />
+          <path d="M84 43 h5.5 M84 46 h5.5" stroke-width="0.8" />
+        
+          <!-- 머리 (크게: 귀여운 비율) -->
+          <g transform="translate(50 55) scale(1.24) translate(-50 -55)">
+            <ellipse cx="37.8" cy="37.5" rx="2.2" ry="3.2" fill="#f5c9a6" />
+            <ellipse cx="62.2" cy="37.5" rx="2.2" ry="3.2" fill="#f5c9a6" />
+            <path d="M38 34.5 C38 22.5 44 17 50 17 C56 17 62 22.5 62 34.5 C62 46.5 57 54 50 54 C43 54 38 46.5 38 34.5 Z" fill="#f5c9a6" />
+            <!-- 동글 앞머리 -->
+            <path d="M38.2 31 C37 20 43 14.5 50 14.5 C57 14.5 63 20 61.8 31 C60.5 27.5 58.5 25.5 56 25 C55 27.5 52.5 28 50.5 27 C48.5 28.5 45 28.5 44 25.5 C41 26.5 39.5 28.5 38.2 31 Z" fill="#6b4632" />
+            <path d="M51 14.8 C49.5 10.5 54.5 8.5 55.5 11.5" fill="none" stroke="#6b4632" stroke-width="1.4" />
+            <!-- 티아라 -->
+            <path d="M42 20.5 L44.5 14 L47.2 18.5 L50 11.5 L52.8 18.5 L55.5 14 L58 20.5 Q50 18 42 20.5 Z" fill="#ffd84d" stroke="#d4a400" stroke-width="0.9" />
+            <circle cx="50" cy="17" r="1.5" fill="#ff7fb3" stroke="none" />
+        
+            <!-- 눈썹 -->
+            <g class="brows normal"><path d="M41.8 30.3 Q44.6 28.8 47.4 30.2 M52.6 30.2 Q55.4 28.8 58.2 30.3" fill="none" stroke-width="1.4" /></g>
+            <g class="brows angry"><path d="M41.5 28.6 L47.8 32 M58.5 28.6 L52.2 32" stroke-width="2" /></g>
+            <!-- 반짝 눈 -->
+            <g class="eyes">
+              <ellipse cx="45" cy="36.6" rx="2.7" ry="3.4" fill="#3a2a2a" stroke="none" />
+              <ellipse cx="55" cy="36.6" rx="2.7" ry="3.4" fill="#3a2a2a" stroke="none" />
+              <circle cx="45.9" cy="35.3" r="1.1" fill="#fff" stroke="none" />
+              <circle cx="55.9" cy="35.3" r="1.1" fill="#fff" stroke="none" />
+              <circle cx="44.2" cy="38.3" r="0.55" fill="#fff" stroke="none" />
+              <circle cx="54.2" cy="38.3" r="0.55" fill="#fff" stroke="none" />
+              <path d="M42.4 35 l-1.5 -0.9 M42.6 36.6 l-1.6 -0.2 M57.6 35 l1.5 -0.9 M57.4 36.6 l1.6 -0.2" stroke-width="0.8" />
+            </g>
+            <ellipse cx="41.6" cy="42.3" rx="3.2" ry="1.9" fill="#ff9fbf" opacity="0.65" stroke="none" />
+            <ellipse cx="58.4" cy="42.3" rx="3.2" ry="1.9" fill="#ff9fbf" opacity="0.65" stroke="none" />
+            <path d="M50.2 40 l-0.5 1.3" stroke-width="0.9" />
+            <!-- 입 -->
+            <g class="mouth normal"><path d="M47.2 44.6 Q48.6 46.4 50 44.8 Q51.4 46.4 52.8 44.6" fill="none" stroke-width="1.1" /></g>
+            <g class="mouth angry"><path d="M46.8 44.6 Q50 43 53.2 44.6 Q53 49.2 50 49.2 Q47 49.2 46.8 44.6 Z" fill="#3a2a2a" stroke-width="0.9" /><path d="M48.3 47.8 Q50 46.8 51.7 47.8" fill="#ff8fa8" stroke="none" /></g>
+            <g class="mouth happy"><path d="M46.5 44.2 Q50 50 53.5 44.2 Z" fill="#3a2a2a" stroke-width="1" /><path d="M48 47.2 Q50 46 52 47.2 Q50 49 48 47.2 Z" fill="#ff8fa8" stroke="none" /></g>
+            <!-- 핏줄 -->
+            <path class="vein" d="M58 22.5 l3 -1 l-1 3 M62.5 25 l3 -1 l-1 3 M59 28.5 l1 -3 l2.5 2" fill="none" stroke="#e23b4a" stroke-width="1.4" />
+          </g>
+        
+          <!-- 반짝이 -->
+          <path d="M10 30 l1.2 3 3 1.2 -3 1.2 -1.2 3 -1.2 -3 -3 -1.2 3 -1.2 z M86 100 l1 2.4 2.4 1 -2.4 1 -1 2.4 -1 -2.4 -2.4 -1 2.4 -1 z" fill="#ffe066" stroke="none" />
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <script src="store.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

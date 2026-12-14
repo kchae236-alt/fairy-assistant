@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "minShell": 1,
+  "files": [
+    "app.js",
+    "dashboard.css",
+    "dashboard.html",
+    "index.html",
+    "store.js",
+    "style.css"
+  ],
+  "notes": "첫 버전",
+  "date": "2026-12-14"
+}

@@ -1,0 +1,36 @@
+{
+  "name": "fairy-assistant",
+  "version": "1.0.0",
+  "description": "데스크탑에 떠다니는 요정 비서 - 메모와 할 일",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder"
+  },
+  "build": {
+    "appId": "local.fairy.assistant",
+    "productName": "포롱이",
+    "files": [
+      "main.js",
+      "preload.js",
+      "updater.js",
+      "update.json",
+      "src/**/*"
+    ],
+    "win": {
+      "target": "portable"
+    },
+    "mac": {
+      "target": "dmg"
+    },
+    "linux": {
+      "target": "AppImage"
+    }
+  },
+  "devDependencies": {
+    "@electron/packager": "^20.3.1",
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8"
+  },
+  "updateRepo": ""
+}
