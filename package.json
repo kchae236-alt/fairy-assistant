@@ -1,7 +1,7 @@
 {
   "name": "fairy-assistant",
   "version": "1.0.0",
-  "description": "데스크탑에 떠다니는 요정 비서 - 메모와 할 일",
+  "description": "데스크탑에 떠다니는 K박사 비서 - 상담, 할 일, 메모",
   "main": "main.js",
   "scripts": {
     "start": "electron .",
@@ -9,11 +9,12 @@
   },
   "build": {
     "appId": "local.fairy.assistant",
-    "productName": "포롱이",
+    "productName": "K박사",
     "files": [
       "main.js",
       "preload.js",
       "updater.js",
+      "claude-bridge.js",
       "update.json",
       "src/**/*"
     ],
@@ -28,11 +29,9 @@
     }
   },
   "devDependencies": {
-    "@anthropic-ai/sdk": "^1.20.0",
     "@electron/packager": "^20.3.1",
     "electron": "^33.2.0",
-    "electron-builder": "^25.1.8",
-    "esbuild": "^0.28.2"
+    "electron-builder": "^25.1.8"
   },
   "updateRepo": "kchae236-alt/fairy-assistant"
 }

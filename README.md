@@ -1,6 +1,6 @@
 # 데스크탑 대학생활 비서
 
-싸가지 없는 박사가 화면을 날아다녀요. 누르면 **상담(AI 채팅) · 오늘 · 할 일 · 메모** 진료 차트가 열려요.
+싸가지 없는 K박사가 화면을 날아다녀요. 누르면 **상담(AI 채팅) · 오늘 · 할 일 · 메모** 진료 차트가 열려요.
 일정을 안 지키면 화면 한가운데로 날아와서 **"잘못했어 안했어"** 라고 혼내요.
 
 ## 실행 방법
@@ -41,3 +41,13 @@ npm run dist
 3. 커밋하고 `main`에 push
 
 `main.js`·`preload.js`·`updater.js`를 바꾸는 경우엔 `updater.js`의 `SHELL_VERSION`과 `update.json`의 `minShell`을 같이 올리고 앱을 새로 빌드해야 해요.
+
+## 상담 탭 (K박사와 대화)
+
+맥에 설치된 **Claude Code**를 통해 내 Claude 구독(Pro/Max)으로 대답해요. API 키는 필요 없어요.
+
+1. 터미널에서 Claude Code 설치: `curl -fsSL https://claude.ai/install.sh | bash`
+2. 터미널에서 `claude`를 한 번 실행해서 Claude 계정으로 로그인
+3. K박사 상담 탭에서 말 걸기
+
+대화는 Claude Code가 맥에 저장하고, 상담 기록은 앱 안에만 있어요.

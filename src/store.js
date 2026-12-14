@@ -5,7 +5,7 @@
     load: async () => JSON.parse(localStorage.getItem(fallbackKey) || '{}'),
     save: (s) => localStorage.setItem(fallbackKey, JSON.stringify(s)),
     onChanged() {}, setPanel() {}, dragStart() {}, dragEnd: async () => false, flyHold() {}, showMenu() {}, onToggle() {},
-    openDash() {}, onGoto() {}, onFly() {}, comeHere() {}, exportData() {}, importData() {},
+    openDash() {}, onGoto() {}, claudeAsk: async () => ({ ok: false, error: 'not_installed' }), onClaudeDelta() {}, claudeLogin: async () => false, onFly() {}, comeHere() {}, exportData() {}, importData() {},
   };
 
   const pad = (n) => String(n).padStart(2, '0');

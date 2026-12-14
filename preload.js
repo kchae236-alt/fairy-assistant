@@ -16,4 +16,7 @@ contextBridge.exposeInMainWorld('api', {
   onFly: (fn) => ipcRenderer.on('fly:state', (_e, st) => fn(st)),
   comeHere: () => ipcRenderer.send('fly:come'),
   onGoto: (fn) => ipcRenderer.on('dash:goto', (_e, p) => fn(p)),
+  claudeAsk: (req) => ipcRenderer.invoke('claude:ask', req),
+  onClaudeDelta: (fn) => ipcRenderer.on('claude:delta', (_e, d) => fn(d)),
+  claudeLogin: () => ipcRenderer.invoke('claude:login'),
 });

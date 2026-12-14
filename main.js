@@ -2,6 +2,7 @@ const { app, BrowserWindow, ipcMain, Menu, screen, dialog } = require('electron'
 const path = require('path');
 const fs = require('fs');
 const updater = require('./updater');
+const claude = require('./claude-bridge');
 const uiFile = (f) => path.join(updater.current().dir, f);
 
 if (process.platform === 'linux') {
@@ -68,8 +69,8 @@ ipcMain.on('data:save', (e, incoming) => {
 ipcMain.on('data:export', async (e) => {
   const win = BrowserWindow.fromWebContents(e.sender);
   const { canceled, filePath } = await dialog.showSaveDialog(win, {
-    title: '포롱이 데이터 백업',
-    defaultPath: `포롱이-백업-${new Date().toISOString().slice(0, 10)}.json`,
+    title: 'K박사 데이터 백업',
+    defaultPath: `K박사-백업-${new Date().toISOString().slice(0, 10)}.json`,
     filters: [{ name: 'JSON', extensions: ['json'] }],
   });
   if (!canceled) fs.writeFileSync(filePath, JSON.stringify(state, null, 1));
@@ -98,7 +99,7 @@ ipcMain.on('data:import', async (e) => {
     writeState(true);
     broadcast(null);
   } catch (err) {
-    dialog.showErrorBox('불러오기 실패', '올바른 포롱이 백업 파일이 아니에요.\n' + err.message);
+    dialog.showErrorBox('불러오기 실패', '올바른 K박사 백업 파일이 아니에요.\n' + err.message);
   }
 });
 
@@ -247,7 +248,7 @@ function openDashboard(page) {
   }
   dashWin = new BrowserWindow({
     width: 1180, height: 780, minWidth: 900, minHeight: 600,
-    title: '포롱이의 대학생활 수첩',
+    title: 'K박사의 대학생활 수첩',
     backgroundColor: '#fffaf7',
     autoHideMenuBar: true,
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true },
@@ -259,16 +260,26 @@ ipcMain.on('dash:open', (_e, page) => openDashboard(page));
 ipcMain.on('menu:show', () => {
   const login = app.getLoginItemSettings().openAtLogin;
   Menu.buildFromTemplate([
-    { label: expanded ? '빠른 패널 닫기' : '빠른 패널 열기', click: () => fairyWin.webContents.send('panel:toggle') },
+    { label: expanded ? '진료 차트 닫기' : '진료 차트 열기', click: () => fairyWin.webContents.send('panel:toggle') },
     { label: '화면 날아다니기', type: 'checkbox', checked: wanderOn(), click: () => { state.wander = !wanderOn(); writeState(); } },
     { type: 'separator' },
     { label: '컴퓨터 켤 때 같이 실행', type: 'checkbox', checked: login, click: () => app.setLoginItemSettings({ openAtLogin: !login }) },
     { label: `업데이트 확인 (화면 v${updater.current().version})`, click: () => checkUpdate(true) },
     { label: '백업 폴더 열기', click: () => require('electron').shell.openPath(path.join(userDir(), 'backups')) },
     { type: 'separator' },
-    { label: '포롱이 보내주기 (종료)', click: () => app.quit() },
+    { label: 'K박사 퇴근시키기 (종료)', click: () => app.quit() },
   ]).popup({ window: fairyWin });
 });
+
+/* ───────── Claude Code로 상담 ───────── */
+ipcMain.handle('claude:ask', (e, { reqId, prompt, system, sessionId }) => {
+  if (typeof prompt !== 'string' || !prompt.trim()) return { ok: false, error: 'empty' };
+  return claude.ask(
+    { prompt: prompt.slice(0, 20000), system: typeof system === 'string' ? system.slice(0, 8000) : undefined, sessionId: typeof sessionId === 'string' && /^[\w-]{8,80}$/.test(sessionId) ? sessionId : undefined },
+    (text) => { if (!e.sender.isDestroyed()) e.sender.send('claude:delta', { reqId, text }); }
+  );
+});
+ipcMain.handle('claude:login', () => claude.openLoginTerminal());
 
 /* ───────── 자동 업데이트 ───────── */
 function reloadUi() {

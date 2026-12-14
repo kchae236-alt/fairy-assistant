@@ -1,6 +1,6 @@
 {
-  "version": 2,
-  "minShell": 1,
+  "version": 3,
+  "minShell": 2,
   "files": [
     "app.js",
     "chat.js",
@@ -8,9 +8,8 @@
     "dashboard.html",
     "index.html",
     "store.js",
-    "style.css",
-    "vendor/anthropic-sdk.js"
+    "style.css"
   ],
-  "notes": "박사 캐릭터 + 진료 차트 + AI 상담",
+  "notes": "K박사 + Claude Code(구독)로 상담",
   "date": "2026-12-14"
 }

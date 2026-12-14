@@ -5,7 +5,7 @@ const { app, net } = require('electron');
 const path = require('path');
 const fs = require('fs');
 
-const SHELL_VERSION = 1; // main.js / preload.js 를 바꿀 때만 올린다
+const SHELL_VERSION = 2; // main.js / preload.js 를 바꿀 때만 올린다
 const pkg = require('./package.json');
 const BRANCH = 'main';
 const bundled = JSON.parse(fs.readFileSync(path.join(__dirname, 'update.json'), 'utf8'));

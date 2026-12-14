@@ -1,4 +1,4 @@
-// 박사 창: 말풍선, 드래그, 진료 차트(상담 / 오늘 / 할 일 / 메모), 알림
+// K박사 창: 말풍선, 드래그, 진료 차트(상담 / 오늘 / 할 일 / 메모), 알림
 const $ = (s) => document.querySelector(s);
 const { esc, dday, ddayLabel, toMin, timeStr, dateStr, DAYS, weekday, uid } = U;
 const bridge = Store.api;

@@ -2,8 +2,8 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://api.anthropic.com" />
-  <title>박사</title>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'" />
+  <title>K박사</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
@@ -11,7 +11,7 @@
     <div class="clip"><span class="clip-ring"></span></div>
     <header class="panel-head">
       <div class="chart-title">진 료 차 트</div>
-      <div class="chart-meta"><span>환자: <b>나</b></span><span>담당: <b>박사</b></span><span id="chartDate"></span></div>
+      <div class="chart-meta"><span>환자: <b>나</b></span><span>담당: <b>K박사</b></span><span id="chartDate"></span></div>
       <button id="closeBtn" class="icon-btn" title="닫기 (Esc)">×</button>
     </header>
     <nav class="tabs">
@@ -22,20 +22,17 @@
     </nav>
 
     <div id="tab-chat" class="tab-body chat-body">
-      <div id="keySetup" class="key-setup" hidden>
-        <p class="key-title">상담하려면 API 키가 필요해.</p>
-        <p class="muted">console.anthropic.com → API Keys 에서 만든 키를 붙여넣어. 이 맥에만 저장돼.</p>
-        <form id="keyForm" class="todo-form">
-          <input id="keyInput" type="password" placeholder="sk-ant-..." autocomplete="off" />
-          <button type="submit" class="add-btn">저장</button>
-        </form>
+      <div id="setupCard" class="key-setup" hidden>
+        <p class="key-title" id="setupTitle"></p>
+        <p class="muted" id="setupText"></p>
+        <div class="setup-btns"><button id="setupLogin" class="add-btn">터미널 열기</button><button id="setupRetry" class="add-btn ghost">다시 시도</button></div>
       </div>
       <div id="chatLog" class="chat-log"></div>
       <form id="chatForm" class="chat-form">
-        <textarea id="chatInput" rows="1" placeholder="박사한테 말 걸기… (Enter 전송)"></textarea>
+        <textarea id="chatInput" rows="1" placeholder="K박사한테 말 걸기… (Enter 전송)"></textarea>
         <button type="submit" id="chatSend" class="add-btn">전송</button>
       </form>
-      <div class="chat-tools"><button id="chatClear" class="text-btn">대화 지우기</button><button id="keyChange" class="text-btn">API 키 변경</button></div>
+      <div class="chat-tools"><button id="chatClear" class="text-btn">대화 지우기</button><span class="muted small">Claude 구독으로 대답함</span></div>
     </div>
 
     <div id="tab-today" class="tab-body" hidden>
@@ -65,7 +62,7 @@
     <div id="bubble" class="bubble"></div>
     <div id="fairy" class="fairy pose-cross" title="클릭: 수첩 · 드래그: 옮기기 · 우클릭: 메뉴">
       <div class="body">
-        <svg id="char" viewBox="0 0 100 192" width="92" height="177" aria-label="박사" stroke="#2f2a33" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.4">
+        <svg id="char" viewBox="0 0 100 192" width="92" height="177" aria-label="K박사" stroke="#2f2a33" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.4">
 <g transform="translate(0 22)">
 <g class="pose p-cross">
   <!-- 다리 + 구두 -->
@@ -230,7 +227,6 @@
   </div>
 
   <script src="store.js"></script>
-  <script src="vendor/anthropic-sdk.js"></script>
   <script src="app.js"></script>
   <script src="chat.js"></script>
 </body>
