@@ -32,5 +32,5 @@
     "electron": "^33.2.0",
     "electron-builder": "^25.1.8"
   },
-  "updateRepo": ""
+  "updateRepo": "kchae236-alt/fairy-assistant"
 }

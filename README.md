@@ -31,3 +31,13 @@ macOS `~/Library/Application Support/fairy-assistant/`, Linux `~/.config/fairy-a
 npm run dist
 ```
 `dist/` 폴더에 Windows는 portable `.exe`, macOS는 `.dmg`가 생겨요 (각 OS에서 실행).
+
+## 자동 업데이트
+앱은 켤 때와 3시간마다 이 저장소의 `update.json`을 확인해서, 버전이 올라가 있으면 `src/` 화면 파일을 받아 적용해요.
+
+화면 업데이트 올리는 법:
+1. `src/` 수정
+2. `node scripts/release-ui.js "바뀐 내용"` (update.json 버전 +1, 파일 목록 갱신)
+3. 커밋하고 `main`에 push
+
+`main.js`·`preload.js`·`updater.js`를 바꾸는 경우엔 `updater.js`의 `SHELL_VERSION`과 `update.json`의 `minShell`을 같이 올리고 앱을 새로 빌드해야 해요.
