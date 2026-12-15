@@ -75,7 +75,7 @@ body {
 .fairy.drained { animation-duration: 6s; filter: drop-shadow(0 5px 5px rgba(0, 0, 0, 0.22)) saturate(0.7); }
 .mouth.drained path:nth-child(2) { animation: soul 2.4s ease-in-out infinite; transform-box: fill-box; transform-origin: left center; }
 @keyframes soul { 50% { transform: translate(1px, -2px) scale(1.08); } }
-.fairy.disgust .body { transform: rotate(-6deg) translateX(-3px); }
+.fairy.disgust .body { transform: rotate(-9deg) translateX(-5px); animation: shudder 0.35s linear infinite; }
 
 /* 안경 척: 반짝 */
 .fairy.pose-glasses:not(.angry) .shine { display: inline; }
@@ -368,3 +368,7 @@ body.brief-page { margin: 0; padding: 6px; background: transparent; display: blo
 .fairy.happy .mouth.happy { display: none !important; }
 .fairy.happy .mouth.cat, .fairy.cat .eyes-happy { display: inline; }
 .fairy.cat .eyes { display: none; }
+
+@keyframes shudder { 0%,100% { translate: 0 0; } 25% { translate: -0.8px 0.3px; } 75% { translate: 0.8px -0.3px; } }
+.fairy.drained .body ellipse[fill="#ffb0bd"], .fairy.disgust .body ellipse[fill="#ffb0bd"] { display: none; }
+.tint-disgust { display: none; } .fairy.disgust .tint-disgust { display: inline; }

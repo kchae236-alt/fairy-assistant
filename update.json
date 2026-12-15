@@ -1,5 +1,5 @@
 {
-  "version": 11,
+  "version": 12,
   "minShell": 99,
   "files": [
     "claude-bridge.js",
@@ -22,7 +22,7 @@
     "src/style.css",
     "updater.js"
   ],
-  "notes": "헬쓱 표정 XX 눈, 기쁨과 고양이 입 합침",
+  "notes": "혐오 표정 강화, 헬쓱 볼패임",
   "date": "2026-12-15",
   "minLoader": 1
 }
