@@ -1,5 +1,5 @@
 {
-  "version": 16,
+  "version": 17,
   "minShell": 99,
   "files": [
     "claude-bridge.js",
@@ -23,7 +23,7 @@
     "src/style.css",
     "updater.js"
   ],
-  "notes": "상담 말투를 교수님 하게체로 통일",
+  "notes": "K박사 꺼드럭 추가",
   "date": "2026-12-15",
   "minLoader": 1
 }
