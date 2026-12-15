@@ -13,7 +13,12 @@ $('#chartDate').textContent = `${new Date().getMonth() + 1}/${new Date().getDate
 
 function openTab(name) {
   const tab = document.querySelector(`.tab[data-tab="${name}"]`);
-  if (tab) tab.click();
+  if (tab) return tab.click();
+  if (!document.querySelector(`#tab-${name}`)) return;
+  // 탭 버튼 없는 화면 (노션 연결)
+  currentTab = name;
+  document.querySelectorAll('.tab').forEach((t) => t.classList.remove('active'));
+  document.querySelectorAll('.tab-body').forEach((b) => (b.hidden = b.id !== `tab-${name}`));
 }
 $('#closeBtn').addEventListener('click', () => bridge.chartHide());
 $('#openDash').addEventListener('click', () => bridge.openDash());
@@ -30,6 +35,14 @@ document.querySelectorAll('.tab').forEach((tab) =>
 );
 
 /* ───────── 오늘 ───────── */
+function calHint(cal) {
+  if (!cal?.on) return '<div class="empty">캘린더 연동 꺼짐 (K박사 우클릭 → 캘린더 연동)</div>';
+  if (cal.error === 'denied') return '<div class="empty">맥이 캘린더를 막아놨다. <button class="text-btn" data-cal="settings">설정 열기</button> → K박사 켜</div>';
+  if (cal.error === 'not_mac') return '<div class="empty">캘린더는 맥에서만 된다</div>';
+  if (cal.error) return '<div class="empty">캘린더를 못 읽었다. <button class="text-btn" data-cal="retry">다시</button></div>';
+  if (cal.loading && !cal.updated) return '<div class="empty">일정 읽는 중…</div>';
+  return '<div class="empty">오늘 일정 없음</div>';
+}
 function ddClass(n) { return n <= 1 ? 'hot' : n <= 3 ? 'warm' : ''; }
 
 function renderToday() {
@@ -68,9 +81,11 @@ function renderToday() {
     <div class="sec"><div class="sec-title">📌 다가오는 마감 (7일)</div>
       ${taskRows || '<div class="empty">급한 마감 없음. 방심은 금물</div>'}</div>
     <div class="sec"><div class="sec-title">🗓 오늘 일정</div>
-      ${eventRows || (cal?.on ? '<div class="empty">오늘 일정 없음</div>' : '<div class="empty">🔗 연동 탭에서 캘린더를 켜면 여기 보여요</div>')}</div>`;
+      ${eventRows || calHint(cal)}</div>`;
 }
 $('#todayBox').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-cal]');
+  if (b) { if (b.dataset.cal === 'settings') bridge.calSettings(); else bridge.calRefresh(); return; }
   const row = e.target.closest('[data-go]');
   if (row) bridge.openDash(row.dataset.go);
 });
@@ -134,12 +149,7 @@ const ERR = {
 const ago = (t) => { if (!t) return '아직 안 함'; const m = Math.round((Date.now() - t) / 60000); return m < 1 ? '방금' : m < 60 ? `${m}분 전` : `${Math.round(m / 60)}시간 전`; };
 
 function renderLink() {
-  const { calendar: c, notion: n } = window.IntState;
-  $('#calToggle').textContent = c.on ? '끄기' : '켜기';
-  $('#calToggle').classList.toggle('ghost', c.on);
-  $('#calRefresh').hidden = !c.on;
-  $('#calState').textContent = !c.on ? '꺼져 있음' : c.loading ? '불러오는 중…' : c.error ? (ERR[c.error] || c.error) : `✅ 일주일 일정 ${c.events.length}개 · ${ago(c.updated)}`;
-  $('#calState').classList.toggle('bad', !!(c.on && c.error));
+  const n = window.IntState.notion;
   $('#notionOn').hidden = !n.connected;
   $('#notionForm').hidden = n.connected;
   if (n.connected) {
@@ -149,13 +159,7 @@ function renderLink() {
 }
 function setInt(st) { if (st) window.IntState = st; renderLink(); renderToday(); }
 
-$('#calToggle').addEventListener('click', async () => {
-  const on = !window.IntState.calendar.on;
-  $('#calState').textContent = on ? '맥이 권한을 물어보면 허용을 눌러…' : '';
-  await bridge.calEnable(on);
-  setInt(await bridge.intStatus());
-});
-$('#calRefresh').addEventListener('click', async () => { await bridge.calRefresh(); setInt(await bridge.intStatus()); });
+$('#linkBack').addEventListener('click', () => openTab('chat'));
 
 $('#notionForm').addEventListener('submit', async (e) => {
   e.preventDefault();
@@ -163,7 +167,7 @@ $('#notionForm').addEventListener('submit', async (e) => {
   $('#notionMsg').textContent = '연결하는 중…';
   const r = await bridge.notionConnect($('#notionToken').value, $('#notionLink').value);
   $('#notionConnect').disabled = false;
-  if (r.ok) { $('#notionToken').value = ''; $('#notionLink').value = ''; $('#notionMsg').textContent = ''; window.Doc.smug(3000); }
+  if (r.ok) { $('#notionToken').value = ''; $('#notionLink').value = ''; $('#notionMsg').textContent = ''; window.Doc.smug(3000); bridge.relay({ type: 'say', text: '노션 붙였다. 이제 거기서 적어도 내가 다 본다' }); }
   else $('#notionMsg').textContent = `어허. ${ERR[r.error] || r.detail || r.error}`;
   setInt(await bridge.intStatus());
 });

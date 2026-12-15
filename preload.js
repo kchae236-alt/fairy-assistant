@@ -28,6 +28,7 @@ contextBridge.exposeInMainWorld('api', {
   onIntChanged: (fn) => ipcRenderer.on('integrations:changed', (_e, s) => fn(s)),
   calEnable: (on) => ipcRenderer.invoke('cal:enable', on),
   calRefresh: () => ipcRenderer.invoke('cal:refresh'),
+  calSettings: () => ipcRenderer.send('cal:settings'),
   calAdd: (ev) => ipcRenderer.invoke('cal:add', ev),
   notionConnect: (token, link) => ipcRenderer.invoke('notion:connect', { token, link }),
   notionDisconnect: () => ipcRenderer.invoke('notion:disconnect'),

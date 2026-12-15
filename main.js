@@ -318,6 +318,15 @@ ipcMain.on('menu:show', () => {
     { label: chartOpen() ? '진료 차트 닫기' : '진료 차트 열기', click: () => (chartOpen() ? chartWin.hide() : showChart()) },
     { label: '화면 날아다니기', type: 'checkbox', checked: wanderOn(), click: () => { state.wander = !wanderOn(); writeState(); } },
     { type: 'separator' },
+    notion.status().connected
+      ? { label: '노션', submenu: [
+          { label: `"${notion.status().dbTitle}" 연결됨`, enabled: false },
+          { label: '지금 동기화', click: () => runNotionSync() },
+          { label: '연결 끊기', click: () => { notion.disconnect(); pushStatus(); } },
+        ] }
+      : { label: '노션 연결하기…', click: () => showChart('link') },
+    { label: '캘린더 연동', type: 'checkbox', checked: cal.on, click: () => { cal.on = !cal.on; fs.writeFileSync(calFile(), JSON.stringify({ on: cal.on })); if (cal.on) refreshCalendar(); else { cal.events = []; pushStatus(); } } },
+    { type: 'separator' },
     { label: '컴퓨터 켤 때 같이 실행', type: 'checkbox', checked: login, click: () => app.setLoginItemSettings({ openAtLogin: !login }) },
     { label: `업데이트 확인 (v${updater.version()})`, click: () => checkUpdate(true) },
     { label: '백업 폴더 열기', click: () => require('electron').shell.openPath(path.join(userDir(), 'backups')) },
@@ -338,8 +347,8 @@ ipcMain.handle('claude:login', () => claude.openLoginTerminal());
 
 /* ───────── 연동: 맥 캘린더 · 노션 ───────── */
 const calFile = () => path.join(userDir(), 'calendar.json');
-const cal = { on: false, events: [], error: null, updated: null, loading: false };
-try { cal.on = !!JSON.parse(fs.readFileSync(calFile(), 'utf8')).on; } catch {}
+const cal = { on: true, events: [], error: null, updated: null, loading: false };
+try { cal.on = JSON.parse(fs.readFileSync(calFile(), 'utf8')).on !== false; } catch {} // 기본으로 켜짐
 
 function sendAll(ch, data) {
   for (const w of [fairyWin, dashWin, chartWin]) if (w && !w.isDestroyed()) w.webContents.send(ch, data);
@@ -367,6 +376,7 @@ ipcMain.handle('cal:enable', async (_e, on) => {
   return refreshCalendar();
 });
 ipcMain.handle('cal:refresh', () => refreshCalendar());
+ipcMain.on('cal:settings', () => require('electron').shell.openExternal('x-apple.systempreferences:com.apple.preference.security?Privacy_Calendars'));
 ipcMain.handle('cal:add', async (_e, a) => {
   if (!cal.on) return { error: 'off' };
   const start = Number(a?.start), end = Number(a?.end) || start + 3600000;

@@ -1,5 +1,5 @@
 {
-  "version": 6,
+  "version": 7,
   "minShell": 99,
   "files": [
     "claude-bridge.js",
@@ -19,7 +19,7 @@
     "src/style.css",
     "updater.js"
   ],
-  "notes": "메모 탭 빼고 캘린더·노션 연동, 말투 더 꼬장꼬장하게",
-  "date": "2026-12-14",
+  "notes": "연동 탭 없애고 캘린더 기본 연동, 노션은 우클릭 메뉴로",
+  "date": "2026-12-15",
   "minLoader": 1
 }
