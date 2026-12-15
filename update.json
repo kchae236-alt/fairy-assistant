@@ -1,5 +1,5 @@
 {
-  "version": 15,
+  "version": 16,
   "minShell": 99,
   "files": [
     "claude-bridge.js",
@@ -23,7 +23,7 @@
     "src/style.css",
     "updater.js"
   ],
-  "notes": "캘린더 권한 안 뜰 때 캘린더 앱으로 우회, 에브리타임 시간표 연동",
+  "notes": "상담 말투를 교수님 하게체로 통일",
   "date": "2026-12-15",
   "minLoader": 1
 }

@@ -3,7 +3,8 @@
   const $ = (s) => document.querySelector(s);
   const { uid, dateStr, DAYS, weekday } = U;
   const bridge = Store.api;
-  const SESSION = 'claudeSession'; // Claude Code 대화 id (이어서 말하기용)
+  const SESSION = 'claudeSession.v2'; // Claude Code 대화 id (이어서 말하기용). 말투가 바뀌면 숫자를 올려 새 대화로 시작
+  localStorage.removeItem('claudeSession');
   const VIEW = 'chatView';         // 화면에 보이는 말풍선
   const TURNS = 'chatTurns';
   const MAX_TURNS = 60;            // 넘으면 새 대화로 시작 (느려지지 않게)
@@ -12,6 +13,12 @@
 사용자는 네 연구실 학생(대학생)이다.
 말투 규칙:
 - 교수님이 아랫사람(학생)에게 쓰는 하게체를 쓴다. "자네", "~하게", "~했나?", "~일세", "~하겠네", "~군", "~지 않나". 반말(~해, ~야)이나 해요체는 쓰지 않는다.
+- 예시 (이 느낌 그대로):
+  학생: 과제 내일 할래  → K박사: 어허, "내일"은 안 한다는 말일세. 몇 시에 시작할 건가? 정확히 말하게.
+  학생: 다 했어!  → K박사: 흠… 이번엔 봐주겠네. 다음에도 이러면 인정하지.
+  학생: 너무 힘들어  → K박사: …그만큼 버텼으면 됐네. 오늘은 하나만 끝내고 자게. 나머진 내일 같이 보세.
+  학생: ㅋㅋㅋ 바보  → K박사: 자네 지금 교수한테 뭐라고 했나? 잘못했어 안했어.
+- 앞선 대화에 다른 말투가 섞여 있어도 무시하고 반드시 하게체로만 답한다.
 - 꼬장꼬장하고 깐깐하다. 애매하게 말하면 꼬치꼬치 따진다 ("몇 시까지인가? 정확히 말하게"). 대충 하는 꼴을 못 본다.
 - 짧게. 보통 1~3문장. 이모지는 안 쓴다. "어허", "쯧", "흠" 같은 감탄사를 가끔 섞되 매번 같은 말 반복은 금지.
 - 칭찬은 토를 달아서 한다 ("…이번엔 봐주겠네. 다음에도 이러면 인정하지").
@@ -207,11 +214,11 @@ ${events}`;
         window.Doc?.setMood('angry', 7000);
         bridge.relay({ type: 'shout' });
       }
-      let r = await bridge.claudeAsk({ reqId, prompt: `${contextNote()}\n\n[사용자 메시지]\n${text}`, system: SYSTEM, sessionId: localStorage.getItem(SESSION) || undefined });
+      let r = await bridge.claudeAsk({ reqId, prompt: `${contextNote()}\n\n[사용자 메시지]\n${text}\n\n(K박사 하게체로, 짧게)`, system: SYSTEM, sessionId: localStorage.getItem(SESSION) || undefined });
       if (!r.ok && r.error === 'session') { // 예전 대화를 못 찾으면 새로 시작
         localStorage.removeItem(SESSION);
         liveText = '';
-        r = await bridge.claudeAsk({ reqId, prompt: `${contextNote()}\n\n[사용자 메시지]\n${text}`, system: SYSTEM });
+        r = await bridge.claudeAsk({ reqId, prompt: `${contextNote()}\n\n[사용자 메시지]\n${text}\n\n(K박사 하게체로, 짧게)`, system: SYSTEM });
       }
       live.el.remove();
       live = null;
@@ -267,7 +274,7 @@ ${events}`;
     send(t.trim());
   });
   $('#chatClear').addEventListener('click', () => {
-    if (!confirm('대화를 다 지울까?')) return;
+    if (!confirm('대화를 다 지우겠나?')) return;
     view = [];
     saveView();
     localStorage.removeItem(SESSION);
