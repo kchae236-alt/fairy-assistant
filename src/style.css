@@ -363,3 +363,8 @@ body.brief-page { margin: 0; padding: 6px; background: transparent; display: blo
 .fairy.pose-sit .lamp-glow { animation: glow 3s ease-in-out infinite; }
 @keyframes steam { 0%,100% { opacity: .2; transform: translateY(1px); } 50% { opacity: .9; transform: translateY(-1.2px); } }
 @keyframes glow { 0%,100% { fill-opacity: .25; } 50% { fill-opacity: .45; } }
+
+/* 기쁨 = 고양이 입: 웃는 눈 + ω 입 */
+.fairy.happy .mouth.happy { display: none !important; }
+.fairy.happy .mouth.cat, .fairy.cat .eyes-happy { display: inline; }
+.fairy.cat .eyes { display: none; }
