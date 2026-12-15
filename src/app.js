@@ -91,19 +91,19 @@ function lateItems(now = new Date()) {
   return items;
 }
 
-const POSES = ['cross', 'point', 'glasses', 'back', 'v', 'poke'];
+const POSES = ['cross', 'point', 'glasses', 'back', 'poke'];
 function setPose(p) {
   POSES.forEach((x) => fairy.classList.remove(`pose-${x}`));
   fairy.classList.add(`pose-${p}`);
 }
 const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
 let moodTimer;
-// 표정 + 포즈: 화남 → 삿대질, 기쁨 → 브이, 고양이 입 → 뒷짐 (가끔 브이/볼 콕)
+// 표정 + 포즈: 화남 → 삿대질, 기쁨 → 뒷짐, 고양이 입 → 뒷짐 (가끔 볼 콕)
 function setMood(m, ms) {
   clearTimeout(moodTimer);
   fairy.classList.remove('angry', 'happy', 'cat');
   if (m) fairy.classList.add(m);
-  setPose(m === 'angry' ? 'point' : m === 'happy' ? 'v' : m === 'cat' ? (Math.random() < 0.6 ? 'back' : pick(['v', 'poke'])) : 'cross');
+  setPose(m === 'angry' ? 'point' : m === 'happy' ? 'back' : m === 'cat' ? (Math.random() < 0.7 ? 'back' : 'poke') : 'cross');
   if (ms) moodTimer = setTimeout(() => setMood(lateItems().length ? 'angry' : null), ms);
 }
 // 말할 때 가끔 안경 척
@@ -235,11 +235,24 @@ bridge.onRelay((m) => {
   }
 });
 
+/* ───────── 옷 ───────── */
+let outfit = null;
+const OUTFIT_LINES = { santa: ['…이게 뭐야. 누가 입혔어', '크리스마스니까 봐준다. 사진 찍지 마', '쯧. 귀는 왜 달려 있는 건데'], coat: ['…역시 가운이 낫지', '이제야 좀 의사 같네'] };
+function applyOutfit(first) {
+  const o = Store.get().outfit === 'santa' ? 'santa' : 'coat';
+  if (o === outfit) return;
+  fairy.classList.toggle('santa', o === 'santa');
+  if (!first) { say(pick(OUTFIT_LINES[o]), 5000); animate('hop'); if (o === 'santa') setMood('cat', 5000); }
+  outfit = o;
+}
+
 /* ───────── 시작 ───────── */
 
 
 (async () => {
   await Store.init();
+  applyOutfit(true);
+  Store.subscribe(() => applyOutfit(false));
   if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission();
   setTimeout(() => say(greeting()), 800);
   setInterval(idleTalk, 90 * 1000);

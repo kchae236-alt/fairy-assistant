@@ -312,10 +312,19 @@ function openDashboard(page) {
 }
 ipcMain.on('dash:open', (_e, page) => openDashboard(page));
 
+function setOutfit(o) {
+  state = { ...state, outfit: o };
+  writeState();
+  broadcast(null);
+}
 ipcMain.on('menu:show', () => {
   const login = app.getLoginItemSettings().openAtLogin;
   Menu.buildFromTemplate([
     { label: chartOpen() ? '진료 차트 닫기' : '진료 차트 열기', click: () => (chartOpen() ? chartWin.hide() : showChart()) },
+    { label: '옷 갈아입기', submenu: [
+      { label: '흰 가운', type: 'radio', checked: state.outfit !== 'santa', click: () => setOutfit('coat') },
+      { label: '산타 바니 🎄', type: 'radio', checked: state.outfit === 'santa', click: () => setOutfit('santa') },
+    ] },
     { label: '화면 날아다니기', type: 'checkbox', checked: wanderOn(), click: () => { state.wander = !wanderOn(); writeState(); } },
     { type: 'separator' },
     notion.status().connected

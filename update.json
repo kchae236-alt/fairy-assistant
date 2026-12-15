@@ -1,5 +1,5 @@
 {
-  "version": 7,
+  "version": 8,
   "minShell": 99,
   "files": [
     "claude-bridge.js",
@@ -19,7 +19,7 @@
     "src/style.css",
     "updater.js"
   ],
-  "notes": "연동 탭 없애고 캘린더 기본 연동, 노션은 우클릭 메뉴로",
+  "notes": "산타 바니 의상 추가(우클릭 → 옷 갈아입기), 브이 포즈 제거",
   "date": "2026-12-15",
   "minLoader": 1
 }

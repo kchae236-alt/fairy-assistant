@@ -56,7 +56,7 @@ body {
 /* 포즈 */
 .pose { display: none; }
 .fairy.pose-cross .p-cross, .fairy.pose-point .p-point, .fairy.pose-glasses .p-glasses,
-.fairy.pose-back .p-back, .fairy.pose-v .p-v, .fairy.pose-poke .p-poke { display: inline; }
+.fairy.pose-back .p-back, .fairy.pose-poke .p-poke { display: inline; }
 
 /* 날아다닐 때 바람 자국 */
 .fairy::after {
@@ -287,3 +287,6 @@ body.chart-page { justify-content: stretch; align-items: stretch; }
 .small { font-size: 11.5px; }
 .steps { margin: 0 0 8px; padding-left: 18px; line-height: 1.6; color: #444b57; }
 #notionForm input { width: 100%; box-sizing: border-box; margin-bottom: 6px; padding: 7px 9px; border: 1px solid #cfd6e0; border-radius: 8px; font-size: 12.5px; }
+
+/* 옷 갈아입기 */
+.fairy:not(.santa) .outfit-santa, .fairy.santa .outfit-coat { display: none; }
