@@ -1,5 +1,5 @@
 {
-  "version": 13,
+  "version": 14,
   "minShell": 99,
   "files": [
     "claude-bridge.js",
@@ -22,7 +22,7 @@
     "src/style.css",
     "updater.js"
   ],
-  "notes": "혐오 표정을 은근한 멸시로 완화",
+  "notes": "혐오 표정 첫 버전으로 복구",
   "date": "2026-12-15",
   "minLoader": 1
 }
