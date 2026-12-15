@@ -1,5 +1,5 @@
 {
-  "version": 9,
+  "version": 10,
   "minShell": 99,
   "files": [
     "claude-bridge.js",
@@ -22,7 +22,7 @@
     "src/style.css",
     "updater.js"
   ],
-  "notes": "교수님 말투, 새 표정(짜증·지침·혐오), 안경 반짝, 걷기·작업 중 연구, 한번 클릭 브리핑/두번 클릭 차트, KUTV 강조, LMS 연동",
+  "notes": "연구 중 책상(스탠드·커피·책) 추가",
   "date": "2026-12-15",
   "minLoader": 1
 }

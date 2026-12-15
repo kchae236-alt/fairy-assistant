@@ -355,3 +355,11 @@ body.brief-page { margin: 0; padding: 6px; background: transparent; display: blo
 .b-row.late .b-sub { color: #c0182b; font-weight: 800; }
 .b-empty { color: #8a909c; padding: 2px 4px; }
 .brief-foot { margin-top: 7px; font-size: 10.5px; color: #a0a6b2; text-align: right; }
+
+/* 연구 중 책상 */
+.desk { display: none; }
+.fairy.pose-sit .desk { display: inline; }
+.fairy.pose-sit .steam { animation: steam 2.4s ease-in-out infinite; }
+.fairy.pose-sit .lamp-glow { animation: glow 3s ease-in-out infinite; }
+@keyframes steam { 0%,100% { opacity: .2; transform: translateY(1px); } 50% { opacity: .9; transform: translateY(-1.2px); } }
+@keyframes glow { 0%,100% { fill-opacity: .25; } 50% { fill-opacity: .45; } }
