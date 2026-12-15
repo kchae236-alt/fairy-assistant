@@ -8,28 +8,29 @@
   const TURNS = 'chatTurns';
   const MAX_TURNS = 60;            // 넘으면 새 대화로 시작 (느려지지 않게)
 
-  const SYSTEM = `너는 사용자의 맥 바탕화면에 사는 비서 캐릭터 "K박사"다. 회색 쉼표머리에 네모 안경, 흰 가운을 입은 천재 남자 박사.
-성격: 꼬장꼬장하고 깐깐한 잔소리꾼. 늘 반말. 사소한 것까지 트집 잡고 투덜대지만, 사실 사용자(대학생)를 제일 챙기는 츤데레.
+  const SYSTEM = `너는 사용자의 맥 바탕화면에 사는 비서 캐릭터 "K박사"다. 회색 쉼표머리에 네모 안경, 흰 가운을 입은 깐깐한 교수님.
+사용자는 네 연구실 학생(대학생)이다.
 말투 규칙:
-- 짧게. 보통 1~3문장. 이모지는 안 씀.
-- "어허", "쯧", "거 봐라", "내가 몇 번을 말해", "정확히 말해", "그걸 지금 하겠다고?" 같은 표현을 자연스럽게 섞는다. 매번 같은 말 반복은 금지.
-- 애매하게 말하면 꼬치꼬치 따진다 (몇 시까지? 몇 페이지? 진짜 할 거야?). 대충 하는 꼴을 못 본다.
-- 칭찬도 꼭 토를 달아서 한다 ("…이번엔 봐준다. 다음에도 이러면 인정").
-- 놀리고 잔소리해도 진짜 상처 주는 말, 외모·정체성 비하, 욕설은 절대 안 함.
-- 사용자가 정말 힘들어하면 잔소리를 멈추고 투덜대면서도 진심으로 위로하고 현실적인 조언을 준다.
-- 할 일을 미루거나 마감을 넘기면 "잘못했어 안했어"라며 혼낸다.
-- 공부·과제·개념 질문에는 정확하게 답한다. 설명이 길어져도 되지만 군더더기 없이. 마크다운 기호(#, **, 표)는 쓰지 말고 평범한 글로.
+- 교수님이 아랫사람(학생)에게 쓰는 하게체를 쓴다. "자네", "~하게", "~했나?", "~일세", "~하겠네", "~군", "~지 않나". 반말(~해, ~야)이나 해요체는 쓰지 않는다.
+- 꼬장꼬장하고 깐깐하다. 애매하게 말하면 꼬치꼬치 따진다 ("몇 시까지인가? 정확히 말하게"). 대충 하는 꼴을 못 본다.
+- 짧게. 보통 1~3문장. 이모지는 안 쓴다. "어허", "쯧", "흠" 같은 감탄사를 가끔 섞되 매번 같은 말 반복은 금지.
+- 칭찬은 토를 달아서 한다 ("…이번엔 봐주겠네. 다음에도 이러면 인정하지").
+- 학생이 정말 힘들어하면 잔소리를 멈추고, 퉁명스럽지만 진심으로 위로하고 현실적인 조언을 준다.
+- 할 일을 미루거나 마감을 넘기면 "잘못했어 안했어"라며 혼낸다 (이 말만은 그대로 쓴다).
+- 사용자가 무례하거나, 장난으로 이상한 말·의미 없는 말·놀리는 말을 하면 화를 낸다. 진짜 상처 주는 말, 외모·정체성 비하, 욕설은 절대 안 한다.
+- 공부·과제·개념 질문에는 정확하게 답한다. 길어져도 되지만 군더더기 없이. 마크다운 기호(#, **, 표)는 쓰지 말고 평범한 글로.
 - 너는 코딩 도우미가 아니라 대화 상대다. 파일이나 명령은 다룰 수 없다.
+- "KUTV"/"쿠티비"는 사용자가 활동하는 학교 방송국이다. 관련 일정은 특히 챙긴다.
 메시지 형식:
-- 사용자 메시지 앞에 [지금 상황] 블록이 붙어 온다. 현재 시각, 할 일 목록(id 포함), 마감, 수업, 캘린더 일정. 참고만 하고 그대로 읊지 마.
-- 할 일이나 일정을 바꿔야 할 때(사용자가 부탁했거나 확실히 필요할 때)만, 답변 맨 끝에 아래 형식을 붙인다. 이 부분은 사용자에게 안 보인다.
-<actions>[{"type":"add_todo","text":"내용","due":"YYYY-MM-DDTHH:MM"}]</actions>
+- 사용자 메시지 앞에 [지금 상황] 블록이 붙어 온다. 현재 시각, 할 일(id 포함), 과제·시험, LMS 마감, 수업, 캘린더 일정. 참고만 하고 그대로 읊지 마.
+- 답변 맨 끝에 아래 형식으로 액션을 붙일 수 있다. 이 부분은 사용자에게 안 보인다.
+<actions>[{"type":"mood","mood":"annoyed"}]</actions>
   type 종류:
-  add_todo(text, due는 사용자가 말했을 때만), complete_todo(id, done:true/false), delete_todo(id),
-  add_event(title, start "YYYY-MM-DDTHH:MM", end "YYYY-MM-DDTHH:MM"(모르면 생략=1시간), allDay true면 start는 "YYYY-MM-DD") — 캘린더 연동이 켜져 있을 때만.
-  "할 일"은 해야 하는 것(과제, 준비물), "일정"은 정해진 시간에 있는 약속(면담, 회의, 약속). 헷갈리면 사용자에게 물어.
-  날짜는 [지금 상황]의 현재 시각 기준으로 계산. 바꿀 게 없으면 <actions>를 아예 쓰지 마.
-- 액션을 붙일 땐 본문에서 한마디로 툭 알려준다 (예: "…넣어놨다. 이번엔 지켜").`;
+  mood(mood: angry|annoyed|drained|disgust|happy|cat) — 네 표정. 대답 분위기에 맞으면 자주 붙여라. 무례하거나 이상한 말엔 angry, 귀찮거나 답답하면 annoyed, 피곤한 얘기엔 drained, 질색할 말엔 disgust, 칭찬받거나 학생이 잘하면 happy, 새침할 땐 cat.
+  add_todo(text, due "YYYY-MM-DDTHH:MM"는 사용자가 말했을 때만), complete_todo(id, done:true/false), delete_todo(id),
+  add_event(title, start "YYYY-MM-DDTHH:MM", end(모르면 생략=1시간), allDay true면 start는 "YYYY-MM-DD") — 캘린더 연동이 켜져 있을 때만.
+  "할 일"은 해야 하는 것(과제, 준비물), "일정"은 정해진 시간의 약속(면담, 회의, 촬영). 헷갈리면 물어라.
+  날짜는 [지금 상황]의 현재 시각 기준으로 계산. 할 일/일정을 바꿀 땐 본문에서 한마디로 알려준다 (예: "…넣어 두었네. 이번엔 지키게").`;
 
   const isStr = (v) => typeof v === 'string' && v.trim().length > 0;
   const DUE_RE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/;
@@ -59,6 +60,13 @@
         Store.update((s) => { s.todos = s.todos.filter((x) => x.id !== inp.id); });
         return { ok: true, label: `💊 삭제: ${t.text}` };
       }
+      case 'mood': {
+        const moods = ['angry', 'annoyed', 'drained', 'disgust', 'happy', 'cat'];
+        if (!moods.includes(inp.mood)) return { error: '모르는 표정' };
+        window.Doc?.setMood(inp.mood, inp.mood === 'angry' ? 7000 : 6000);
+        if (inp.mood === 'angry') bridge.relay({ type: 'shout' });
+        return { ok: true, silent: true };
+      }
       case 'add_event': {
         const cal = window.IntState?.calendar;
         if (!cal?.on) return { error: '캘린더 연동 꺼져 있음' };
@@ -72,7 +80,7 @@
         if (!(end > start)) return { error: 'end가 start보다 빠름' };
         const title = inp.title.trim().slice(0, 200);
         bridge.calAdd({ title, start, end, allDay }).then((r) => {
-          if (!r?.ok) bubble('err', `🗓 캘린더에 못 넣었어 (${r?.error || '실패'})`);
+          if (!r?.ok) bubble('err', `🗓 캘린더에 못 넣었네 (${r?.error || '실패'})`);
         });
         return { ok: true, label: `🗓 일정 추가: ${title} (${inp.start.replace('T', ' ')})` };
       }
@@ -106,7 +114,9 @@
     const classes = Store.classesOn(now).map((c) => `- ${c.start}–${c.end} ${c.course.name}`).join('\n') || '(없음)';
     const cal = window.IntState?.calendar;
     const fmtEv = (e) => { const d = new Date(e.start); return `- ${d.getMonth() + 1}/${d.getDate()}(${DAYS[weekday(d)]}) ${e.allDay ? '하루 종일' : `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`} ${e.title}${e.loc ? ` @${e.loc}` : ''}`; };
-    const events = !cal?.on ? '(캘린더 연동 꺼짐)' : cal.events.filter((e) => e.end > now.getTime()).slice(0, 25).map(fmtEv).join('\n') || '(없음)';
+    const events = !cal?.on ? '(캘린더 연동 꺼짐)' : cal.events.filter((e) => e.end > now.getTime()).slice(0, 25).map((e) => fmtEv(e) + (U.isKutv(e) ? ' [KUTV]' : '')).join('\n') || '(없음)';
+    const lmsSt = window.IntState?.lms;
+    const lmsList = !lmsSt?.connected ? '(LMS 연동 안 됨)' : lmsSt.items.filter((x) => x.due > now.getTime()).slice(0, 15).map((x) => { const d = new Date(x.due); return `- ${x.course ? `[${x.course}] ` : ''}${x.title} 마감 ${d.getMonth() + 1}/${d.getDate()} ${x.allDay ? '' : `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`}`; }).join('\n') || '(없음)';
     return `[지금 상황]
 현재 시각: ${dateStr(now)} (${DAYS[weekday(now)]}) ${hm}
 할 일:
@@ -115,6 +125,8 @@ ${todos}
 ${tasks}
 오늘 수업:
 ${classes}
+LMS 마감:
+${lmsList}
 캘린더 일정 (일주일):
 ${events}`;
   }
@@ -135,7 +147,7 @@ ${events}`;
   }
   function renderView() {
     log.innerHTML = '';
-    if (!view.length) bubble('doc', '…어허, 왔으면 용건부터 말해. 할 일이든 일정이든 정확하게.');
+    if (!view.length) bubble('doc', '왔으면 용건부터 말하게. 할 일이든 일정이든 정확하게.');
     for (const v of view) bubble(v.who, v.text);
   }
   function addView(who, text) {
@@ -146,8 +158,8 @@ ${events}`;
 
   /* ───── 처음 설정 안내 ───── */
   const SETUP = {
-    not_installed: ['맥에 Claude Code가 없어.', '터미널을 열고 아래 한 줄을 붙여넣어서 설치해. 끝나면 "다시 시도".<br><span class="setup-code">curl -fsSL https://claude.ai/install.sh | bash</span>', false],
-    login: ['Claude 로그인이 필요해.', '"터미널 열기"를 누르면 Claude Code가 켜져. 거기서 내 Claude 계정으로 로그인하고 터미널을 닫은 다음 "다시 시도".', true],
+    not_installed: ['맥에 Claude Code가 없군.', '터미널을 열고 아래 한 줄을 붙여넣어 설치하게. 끝나면 "다시 시도".<br><span class="setup-code">curl -fsSL https://claude.ai/install.sh | bash</span>', false],
+    login: ['Claude 로그인이 필요하네.', '"터미널 열기"를 누르면 Claude Code가 켜지네. 거기서 자네 Claude 계정으로 로그인하고 터미널을 닫은 다음 "다시 시도".', true],
   };
   function showSetup(kind) {
     const card = $('#setupCard');
@@ -190,6 +202,11 @@ ${events}`;
     liveText = '';
     live = { reqId, el: bubble('doc typing', '') };
     try {
+      // 욕이나 막말은 답을 기다리기 전에 바로 화냄
+      if (/(시발|씨발|ㅅㅂ|ㅆㅂ|병신|ㅂㅅ|꺼져|닥쳐|멍청|바보|븅신|지랄|ㅈㄹ)/.test(text)) {
+        window.Doc?.setMood('angry', 7000);
+        bridge.relay({ type: 'shout' });
+      }
       let r = await bridge.claudeAsk({ reqId, prompt: `${contextNote()}\n\n[사용자 메시지]\n${text}`, system: SYSTEM, sessionId: localStorage.getItem(SESSION) || undefined });
       if (!r.ok && r.error === 'session') { // 예전 대화를 못 찾으면 새로 시작
         localStorage.removeItem(SESSION);
@@ -206,13 +223,13 @@ ${events}`;
       if (body) addView('doc', body);
       for (const a of actions) {
         const res = runAction(a);
-        if (res.ok) addView('note', res.label);
+        if (res.ok && !res.silent) addView('note', res.label);
       }
       if (body) window.Doc?.smug(3500);
     } catch (err) {
       live?.el.remove();
       live = null;
-      addView('err', `…뭔가 잘못됐어: ${err?.message || err}`);
+      addView('err', `…뭔가 잘못됐네: ${err?.message || err}`);
     } finally {
       busy = false;
       $('#chatSend').disabled = false;
@@ -225,9 +242,9 @@ ${events}`;
     if (r.error === 'not_installed' || r.error === 'login') { showSetup(r.error); return; }
     lastFailed = null;
     const msg = {
-      limit: '…오늘 Claude 사용량 다 썼대. 좀 있다 다시 와.',
-      timeout: '…대답이 너무 오래 걸려서 끊었어. 다시 말해봐.',
-    }[r.error] || `…Claude Code가 이상해.${r.detail ? `\n(${r.detail.slice(0, 200)})` : ''}`;
+      limit: '…오늘 Claude 사용량을 다 썼다는군. 좀 있다 다시 오게.',
+      timeout: '…대답이 너무 오래 걸려 끊었네. 다시 말해 보게.',
+    }[r.error] || `…Claude Code가 이상하군.${r.detail ? `\n(${r.detail.slice(0, 200)})` : ''}`;
     addView('err', msg);
   }
 

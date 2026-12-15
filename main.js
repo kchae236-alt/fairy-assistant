@@ -1,10 +1,11 @@
-const { app, BrowserWindow, ipcMain, Menu, screen, dialog } = require('electron');
+const { app, BrowserWindow, ipcMain, Menu, screen, dialog, powerMonitor } = require('electron');
 const path = require('path');
 const fs = require('fs');
 const updater = require('./updater');
 const claude = require('./claude-bridge');
 const calendar = require('./integrations/calendar');
 const notion = require('./integrations/notion');
+const lms = require('./integrations/lms');
 const uiFile = (f) => path.join(__dirname, 'src', f);
 
 if (process.platform === 'linux') {
@@ -20,7 +21,7 @@ app.on('second-instance', () => openDashboard());
 const SMALL = { width: 170, height: 240 };
 const LARGE = { width: 360, height: 680 };
 
-let fairyWin, dashWin, chartWin;
+let fairyWin, dashWin, chartWin, briefWin;
 let expanded = false;
 let state = {};
 
@@ -56,7 +57,7 @@ function dailyBackup() {
 }
 
 function broadcast(exceptSender) {
-  for (const w of [fairyWin, dashWin, chartWin]) {
+  for (const w of [fairyWin, dashWin, chartWin, briefWin]) {
     if (w && !w.isDestroyed() && w.webContents !== exceptSender) w.webContents.send('data:changed', state);
   }
 }
@@ -115,6 +116,12 @@ function clampToScreen(b) {
   return b;
 }
 
+// 다른 앱(전체화면 포함) 위에 항상 떠 있게
+function pinOnTop(win, level = 'screen-saver') {
+  win.setAlwaysOnTop(true, level);
+  try { win.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true }); } catch { win.setVisibleOnAllWorkspaces(true); }
+}
+
 function createFairy() {
   const wa = screen.getPrimaryDisplay().workArea;
   const saved = state.pos;
@@ -130,8 +137,7 @@ function createFairy() {
     alwaysOnTop: true, skipTaskbar: true, backgroundColor: '#00000000',
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true },
   });
-  fairyWin.setAlwaysOnTop(true, 'floating');
-  fairyWin.setVisibleOnAllWorkspaces(true);
+  pinOnTop(fairyWin);
   fairyWin.loadFile(uiFile('index.html'));
 }
 
@@ -176,8 +182,7 @@ function showChart(tab) {
       alwaysOnTop: true, skipTaskbar: true, backgroundColor: '#00000000', acceptFirstMouse: true,
       webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true },
     });
-    chartWin.setAlwaysOnTop(true, 'floating');
-    chartWin.setVisibleOnAllWorkspaces(true);
+    pinOnTop(chartWin, 'floating');
     chartWin.on('moved', () => {
       const b = chartWin.getBounds();
       state.chartPos = { x: b.x, y: b.y };
@@ -185,7 +190,8 @@ function showChart(tab) {
     });
     chartWin.on('closed', () => { chartWin = null; });
     chartWin.loadFile(uiFile('chart.html'), tab ? { hash: tab } : undefined);
-    chartWin.once('ready-to-show', () => { chartWin.show(); app.focus({ steal: true }); chartWin.focus(); });
+    chartWin.once('ready-to-show', () => { chartWin.show(); app.focus({ steal: true }); chartWin.focus(); goBesideChart(); });
+    chartWin.on('hide', () => { fly.besideChart = false; fly.rest = 30 * 3; sendFly(); });
     return;
   }
   chartWin.setBounds(clampToScreen(chartWin.getBounds()));
@@ -193,32 +199,118 @@ function showChart(tab) {
   app.focus({ steal: true });
   chartWin.focus();
   chartWin.webContents.send('chart:shown', tab || null);
+  goBesideChart();
+}
+// 차트 옆 빈 쪽으로 날아가서 대기
+function goBesideChart() {
+  if (!chartOpen() || !fairyWin || fairyWin.isDestroyed()) return;
+  const c = chartWin.getBounds();
+  const wa = screen.getDisplayMatching(c).workArea;
+  const right = c.x + c.width + SMALL.width + 4 <= wa.x + wa.width;
+  const t = clampToScreen({ x: right ? c.x + c.width - 6 : c.x - SMALL.width + 6, y: c.y + c.height - SMALL.height - 10, ...SMALL });
+  fly.target = { x: t.x, y: t.y };
+  fly.besideChart = true;
+  fly.urgent = false;
+  fly.rest = 0;
+  fly.walk = false;
 }
 const chartOpen = () => !!(chartWin && !chartWin.isDestroyed() && chartWin.isVisible());
-ipcMain.on('chart:toggle', (_e, tab) => { if (chartOpen() && !tab) chartWin.hide(); else showChart(tab); });
+ipcMain.on('chart:toggle', (_e, tab) => { hideBrief(); if (chartOpen() && !tab) chartWin.hide(); else showChart(tab); });
 ipcMain.on('chart:hide', () => { if (chartOpen()) chartWin.hide(); });
 // 창끼리 메시지 전달 (차트 → 캐릭터 표정 등)
 ipcMain.on('relay', (e, msg) => {
-  for (const w of [fairyWin, chartWin, dashWin]) {
+  for (const w of [fairyWin, chartWin, dashWin, briefWin]) {
     if (w && !w.isDestroyed() && w.webContents !== e.sender) w.webContents.send('relay', msg);
   }
 });
 
-/* ───────── 화면 날아다니기 ───────── */
-const fly = { target: null, rest: 60, dragging: false, hold: false, urgent: false, vx: 0, vy: 0 };
+/* ───────── 한 번 클릭: 오늘 브리핑 (작은 창) ───────── */
+const BRIEF = { width: 290, height: 250 };
+function showBrief() {
+  if (!fairyWin || fairyWin.isDestroyed()) return;
+  const fb = fairyWin.getBounds();
+  const wa = screen.getDisplayMatching(fb).workArea;
+  const left = fb.x - BRIEF.width + 20 >= wa.x;
+  const b = clampToScreen({ x: left ? fb.x - BRIEF.width + 20 : fb.x + fb.width - 20, y: fb.y + 10, ...BRIEF });
+  if (briefWin && !briefWin.isDestroyed()) {
+    briefWin.setBounds(b);
+    briefWin.webContents.send('brief:refresh');
+    briefWin.showInactive();
+    return;
+  }
+  briefWin = new BrowserWindow({
+    ...b, show: false, transparent: true, frame: false, resizable: false, hasShadow: false, focusable: false,
+    alwaysOnTop: true, skipTaskbar: true, backgroundColor: '#00000000',
+    webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true },
+  });
+  pinOnTop(briefWin);
+  briefWin.on('closed', () => { briefWin = null; });
+  briefWin.loadFile(uiFile('brief.html'));
+  briefWin.once('ready-to-show', () => briefWin.showInactive());
+}
+const hideBrief = () => { if (briefWin && !briefWin.isDestroyed()) briefWin.hide(); };
+ipcMain.on('brief:show', showBrief);
+ipcMain.on('brief:hide', hideBrief);
+ipcMain.on('brief:resize', (_e, h) => {
+  if (!briefWin || briefWin.isDestroyed()) return;
+  const b = briefWin.getBounds();
+  briefWin.setBounds(clampToScreen({ ...b, height: Math.max(120, Math.min(420, Math.round(h))) }));
+});
+
+/* ───────── 화면 돌아다니기: 날기 / 걷기 / 작업 중엔 아래에서 연구 ───────── */
+const fly = { target: null, rest: 60, dragging: false, hold: false, urgent: false, vx: 0, vy: 0, walk: false, besideChart: false, mode: '' };
 const wanderOn = () => state.wander !== false;
+const workArea = () => screen.getDisplayMatching(fairyWin.getBounds()).workArea;
+const floorY = () => { const wa = workArea(); return wa.y + wa.height - SMALL.height + 18; }; // 발이 화면 아래에 닿게
 
 function randomTarget() {
-  const wa = screen.getDisplayMatching(fairyWin.getBounds()).workArea;
-  return {
-    x: wa.x + Math.random() * (wa.width - SMALL.width),
-    y: wa.y + Math.random() * (wa.height - SMALL.height),
-  };
+  const wa = workArea();
+  const [x, y] = fairyWin.getPosition();
+  // 3번 중 1번은 바닥을 걸어다님
+  if (Math.random() < 0.4) {
+    if (Math.abs(y - floorY()) > 4) return { x, y: floorY() }; // 먼저 바닥으로 내려감
+    fly.walk = true;
+    return { x: wa.x + Math.random() * (wa.width - SMALL.width), y: floorY() };
+  }
+  return { x: wa.x + Math.random() * (wa.width - SMALL.width), y: wa.y + Math.random() * (wa.height - SMALL.height) };
 }
 
+// 사용자가 작업 중인지: 최근 20초 중 대부분 키보드/마우스를 쓰고 있으면 작업 중
+const activity = [];
+let working = false;
+function checkWorking() {
+  let idle = 0;
+  try { idle = powerMonitor.getSystemIdleTime(); } catch { return; }
+  activity.push(idle <= 2);
+  if (activity.length > 10) activity.shift();
+  const busy = activity.filter(Boolean).length;
+  const next = working ? idle < 45 : busy >= 8;
+  if (next === working) return;
+  working = next;
+  if (working) { fly.target = null; fly.walk = false; fly.rest = 0; }
+  else fly.rest = 30 * 2;
+  sendFly();
+}
+setInterval(checkWorking, 2000);
+
+function sendFly(extra = {}) {
+  if (!fairyWin || fairyWin.isDestroyed()) return;
+  fairyWin.webContents.send('fly:state', { flying: false, walking: false, dir: 0, researching: researching(), ...extra });
+}
+const researching = () => working && !fly.urgent && !fly.besideChart && !expanded && state.research !== false;
+
 function flyTick() {
-  if (!fairyWin || fairyWin.isDestroyed() || expanded || fly.dragging || fly.hold) return;
-  if (!wanderOn() && !fly.urgent) return;
+  if (!fairyWin || fairyWin.isDestroyed() || expanded || fly.dragging) return;
+  // 작업 중: 화면 오른쪽 아래로 가서 앉아서 연구
+  if (researching() && !fly.target) {
+    const wa = workArea();
+    const [x, y] = fairyWin.getPosition();
+    const spot = { x: wa.x + wa.width - SMALL.width - 24, y: floorY() };
+    if (Math.hypot(spot.x - x, spot.y - y) > 3) fly.target = spot;
+    else return;
+  }
+  if (fly.hold && !fly.urgent && !fly.besideChart) return;
+  if (!fly.target && (fly.besideChart || (!wanderOn() && !fly.urgent))) return;
   if (fly.rest > 0) { fly.rest--; return; }
   if (!fly.target) fly.target = randomTarget();
 
@@ -226,20 +318,27 @@ function flyTick() {
   const dx = fly.target.x - x, dy = fly.target.y - y;
   const dist = Math.hypot(dx, dy);
   if (dist < 3) {
+    fairyWin.setPosition(Math.round(fly.target.x), Math.round(fly.target.y));
     fly.target = null;
     fly.vx = fly.vy = 0;
     fly.rest = 30 * (fly.urgent ? 10 : 4 + Math.random() * 14); // 혼낼 땐 10초, 평소엔 4~18초 쉬기
     fly.urgent = false;
-    fairyWin.webContents.send('fly:state', { flying: false, dir: 0 });
+    fly.walk = false;
+    sendFly();
     return;
   }
-  const max = fly.urgent ? 14 : 3.2;
+  if (fly.walk) { // 바닥 걷기: 천천히, 좌우로만
+    const step = Math.sign(dx) * Math.min(1.6, Math.abs(dx));
+    fairyWin.setPosition(Math.round(x + step), Math.round(fly.target.y));
+    sendFly({ walking: true, dir: Math.sign(dx) });
+    return;
+  }
+  const max = fly.urgent ? 14 : fly.besideChart || researching() ? 9 : 3.2;
   const speed = Math.min(max, dist / 12 + 0.8);
-  // 부드럽게 방향 바꾸기
   fly.vx += (dx / dist * speed - fly.vx) * 0.12;
   fly.vy += (dy / dist * speed - fly.vy) * 0.12;
   fairyWin.setPosition(Math.round(x + fly.vx), Math.round(y + fly.vy));
-  fairyWin.webContents.send('fly:state', { flying: true, dir: Math.sign(fly.vx) });
+  sendFly({ flying: true, dir: Math.sign(fly.vx) });
 }
 setInterval(flyTick, 33);
 
@@ -249,10 +348,11 @@ ipcMain.on('fly:come', () => {
   const wa = screen.getDisplayMatching(fairyWin.getBounds()).workArea;
   fly.target = { x: wa.x + wa.width / 2 - SMALL.width / 2, y: wa.y + wa.height / 2 - SMALL.height / 2 };
   fly.urgent = true;
+  fly.walk = false;
   fly.rest = 0;
 });
 // 마우스를 올리면 멈춰서 누르기 쉽게
-ipcMain.on('fly:hold', (_e, on) => { fly.hold = on; });
+ipcMain.on('fly:hold', (_e, on) => { fly.hold = on; if (on && !fly.besideChart) sendFly(); });
 
 // 드래그: 실제 커서 위치로 판정 (창이 움직이는 중에도 정확)
 let drag = null;
@@ -279,6 +379,7 @@ ipcMain.handle('drag:end', () => {
   drag = null;
   if (moved) {
     fly.rest = 30 * 20; // 옮겨주면 20초는 그 자리에 있기
+    fly.besideChart = false;
     const b = clampToScreen(fairyWin.getBounds());
     fairyWin.setBounds(b);
     const p = expanded
@@ -325,7 +426,8 @@ ipcMain.on('menu:show', () => {
       { label: '흰 가운', type: 'radio', checked: state.outfit !== 'santa', click: () => setOutfit('coat') },
       { label: '산타 바니 🎄', type: 'radio', checked: state.outfit === 'santa', click: () => setOutfit('santa') },
     ] },
-    { label: '화면 날아다니기', type: 'checkbox', checked: wanderOn(), click: () => { state.wander = !wanderOn(); writeState(); } },
+    { label: '화면 돌아다니기', type: 'checkbox', checked: wanderOn(), click: () => { state.wander = !wanderOn(); writeState(); } },
+    { label: '작업 중엔 아래에서 연구하기', type: 'checkbox', checked: state.research !== false, click: () => { state.research = state.research === false; writeState(); sendFly(); } },
     { type: 'separator' },
     notion.status().connected
       ? { label: '노션', submenu: [
@@ -334,6 +436,13 @@ ipcMain.on('menu:show', () => {
           { label: '연결 끊기', click: () => { notion.disconnect(); pushStatus(); } },
         ] }
       : { label: '노션 연결하기…', click: () => showChart('link') },
+    lms.status().connected
+      ? { label: 'LMS', submenu: [
+          { label: `과제·시험 ${lms.status().items.length}개 연결됨`, enabled: false },
+          { label: '지금 새로고침', click: () => lms.refresh().then(pushStatus) },
+          { label: '연결 끊기', click: () => { lms.disconnect(); pushStatus(); } },
+        ] }
+      : { label: 'LMS 연결하기…', click: () => showChart('link') },
     { label: '캘린더 연동', type: 'checkbox', checked: cal.on, click: () => { cal.on = !cal.on; fs.writeFileSync(calFile(), JSON.stringify({ on: cal.on })); if (cal.on) refreshCalendar(); else { cal.events = []; pushStatus(); } } },
     { type: 'separator' },
     { label: '컴퓨터 켤 때 같이 실행', type: 'checkbox', checked: login, click: () => app.setLoginItemSettings({ openAtLogin: !login }) },
@@ -360,10 +469,10 @@ const cal = { on: true, events: [], error: null, updated: null, loading: false }
 try { cal.on = JSON.parse(fs.readFileSync(calFile(), 'utf8')).on !== false; } catch {} // 기본으로 켜짐
 
 function sendAll(ch, data) {
-  for (const w of [fairyWin, dashWin, chartWin]) if (w && !w.isDestroyed()) w.webContents.send(ch, data);
+  for (const w of [fairyWin, dashWin, chartWin, briefWin]) if (w && !w.isDestroyed()) w.webContents.send(ch, data);
 }
 const calStatus = () => ({ on: cal.on, events: cal.events, error: cal.error, updated: cal.updated, loading: cal.loading, mac: process.platform === 'darwin' });
-const integrationStatus = () => ({ calendar: calStatus(), notion: notion.status() });
+const integrationStatus = () => ({ calendar: calStatus(), notion: notion.status(), lms: lms.status() });
 const pushStatus = () => sendAll('integrations:changed', integrationStatus());
 
 async function refreshCalendar() {
@@ -419,6 +528,9 @@ ipcMain.handle('notion:connect', async (_e, { token, link } = {}) => {
 });
 ipcMain.handle('notion:disconnect', () => { const st = notion.disconnect(); pushStatus(); return st; });
 ipcMain.handle('notion:sync', () => runNotionSync());
+ipcMain.handle('lms:connect', async (_e, url) => { const r = await lms.connect(url); pushStatus(); return r; });
+ipcMain.handle('lms:disconnect', () => { const st = lms.disconnect(); pushStatus(); return st; });
+ipcMain.handle('lms:refresh', async () => { const st = await lms.refresh(); pushStatus(); return st; });
 
 /* ───────── 자동 업데이트 ───────── */
 // 새 버전을 받으면 앱을 다시 켜서 적용한다 (로더가 새 버전을 골라 실행)
@@ -465,6 +577,8 @@ app.whenReady().then(async () => {
   refreshCalendar();
   setInterval(refreshCalendar, 10 * 60 * 1000); // 10분마다 일정 새로고침
   scheduleNotionSync(3000);
+  lms.refresh().then(pushStatus);
+  setInterval(() => lms.refresh().then(pushStatus), 30 * 60 * 1000); // 30분마다 LMS 마감 새로고침
   setInterval(() => scheduleNotionSync(0), 5 * 60 * 1000); // 5분마다 노션 동기화 // 20초 무사히 버티면 이 버전은 정상
   // 예전 방식 업데이트 폴더 정리
   try { fs.rmSync(path.join(app.getPath('userData'), 'ui-updates'), { recursive: true, force: true }); } catch {}

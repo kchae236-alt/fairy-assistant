@@ -7,9 +7,10 @@
     onChanged() {}, setPanel() {}, dragStart() {}, dragEnd: async () => false, flyHold() {}, showMenu() {}, onToggle() {},
     openDash() {}, onGoto() {}, claudeAsk: async () => ({ ok: false, error: 'not_installed' }), onClaudeDelta() {}, claudeLogin: async () => false, onFly() {}, comeHere() {}, exportData() {}, importData() {},
     chartToggle() {}, chartHide() {}, onChartShown() {}, relay() {}, onRelay() {},
-    intStatus: async () => ({ calendar: { on: false, events: [] }, notion: { connected: false } }), onIntChanged() {},
+    intStatus: async () => ({ calendar: { on: false, events: [] }, notion: { connected: false }, lms: { connected: false, items: [] } }), onIntChanged() {},
     calEnable: async () => ({}), calRefresh: async () => ({}), calSettings() {}, calAdd: async () => ({ error: 'off' }),
-    notionConnect: async () => ({ ok: false, error: 'failed' }), notionDisconnect: async () => ({}), notionSync: async () => ({}),
+    notionConnect: async () => ({ ok: false, error: 'failed' }), notionDisconnect: async () => ({}), notionSync: async () => ({}), lmsConnect: async () => ({ ok: false, error: 'failed' }), lmsDisconnect: async () => ({}), lmsRefresh: async () => ({}),
+    briefShow() {}, briefHide() {}, briefResize() {}, onBriefRefresh() {},
   };
 
   const pad = (n) => String(n).padStart(2, '0');
@@ -37,6 +38,8 @@
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 
+  // 쿠티비(KUTV) 일정인지
+  const isKutv = (e) => /kutv|쿠티비|ku\s?tv/i.test(`${e.title || ''} ${e.cal || ''}`);
   const COLORS = ['#ffb3cf', '#a6dcff', '#a8e6c4', '#ffd98a', '#cdb8ff', '#ffc3a0', '#9fe3e0', '#f5b8f0'];
 
   function defaults() {
@@ -103,5 +106,5 @@
     budgetFor: (m) => state.budgets[m] ?? state.defaultBudget,
   };
 
-  Object.assign(window, { Store, U: { pad, dateStr, timeStr, monthStr, parseDate, toMin, weekday, DAYS, dday, ddayLabel, won, esc, uid, COLORS, defaultSemesterName } });
+  Object.assign(window, { Store, U: { pad, dateStr, timeStr, monthStr, parseDate, toMin, weekday, DAYS, dday, ddayLabel, won, esc, uid, COLORS, isKutv, defaultSemesterName } });
 })();

@@ -37,9 +37,9 @@ document.querySelectorAll('.tab').forEach((tab) =>
 /* ───────── 오늘 ───────── */
 function calHint(cal) {
   if (!cal?.on) return '<div class="empty">캘린더 연동 꺼짐 (K박사 우클릭 → 캘린더 연동)</div>';
-  if (cal.error === 'denied') return '<div class="empty">맥이 캘린더를 막아놨다. <button class="text-btn" data-cal="settings">설정 열기</button> → K박사 켜</div>';
-  if (cal.error === 'not_mac') return '<div class="empty">캘린더는 맥에서만 된다</div>';
-  if (cal.error) return '<div class="empty">캘린더를 못 읽었다. <button class="text-btn" data-cal="retry">다시</button></div>';
+  if (cal.error === 'denied') return '<div class="empty">맥이 캘린더를 막아 두었네. <button class="text-btn" data-cal="settings">설정 열기</button> → K박사를 켜게</div>';
+  if (cal.error === 'not_mac') return '<div class="empty">캘린더는 맥에서만 되네</div>';
+  if (cal.error) return '<div class="empty">캘린더를 못 읽었네. <button class="text-btn" data-cal="retry">다시</button></div>';
   if (cal.loading && !cal.updated) return '<div class="empty">일정 읽는 중…</div>';
   return '<div class="empty">오늘 일정 없음</div>';
 }
@@ -62,7 +62,14 @@ function renderToday() {
       <span class="main">${esc(c.course.name)}</span><span class="sub">${c.start}–${c.end}${c.course.room ? ' · ' + esc(c.course.room) : ''}</span></div>`;
   }).join('');
 
-  const taskRows = tasks.map((t) => {
+  const lmsItems = (window.IntState?.lms?.items || []).filter((x) => x.due > now.getTime() && x.due - now.getTime() < 7 * 86400000);
+  const lmsRows = lmsItems.map((x) => {
+    const n = dday(dateStr(new Date(x.due)));
+    const d = new Date(x.due);
+    return `<div class="row"><span class="dd ${ddClass(n)}">${ddayLabel(n)}</span>
+      <span class="main">${x.course ? `<b>${esc(x.course)}</b> ` : ''}${esc(x.title)}</span><span class="sub">${d.getMonth() + 1}/${d.getDate()}${x.allDay ? '' : ' ' + timeStr(d)}</span></div>`;
+  }).join('');
+  const taskRows = lmsRows + tasks.map((t) => {
     const c = Store.course(t.courseId); const n = dday(t.due);
     return `<div class="row" data-go="tasks"><span class="dd ${ddClass(n)}">${ddayLabel(n)}</span>
       <span class="main">${c ? `<b>${esc(c.name)}</b> ` : ''}${esc(t.title)}</span><span class="sub">${esc(t.kind)}</span></div>`;
@@ -71,15 +78,16 @@ function renderToday() {
   const eventRows = events.map((e) => {
     const st = new Date(e.start), en = new Date(e.end);
     const cls = now >= st && now < en ? 'now' : now >= en ? 'past' : '';
-    return `<div class="row ${cls}"><span class="dot" style="background:#3b7dd8"></span>
+    const k = U.isKutv(e);
+    return `<div class="row ${cls}${k ? ' kutv' : ''}">${k ? '<span class="kutv-tag">KUTV</span>' : '<span class="dot" style="background:#3b7dd8"></span>'}
     <span class="main">${esc(e.title)}</span><span class="sub">${e.allDay ? '하루 종일' : `${timeStr(st)}–${timeStr(en)}`}${e.loc ? ' · ' + esc(e.loc) : ''}</span></div>`;
   }).join('');
 
   $('#todayBox').innerHTML = `
     <div class="sec"><div class="sec-title">📚 오늘 수업 · ${now.getMonth() + 1}/${now.getDate()} (${DAYS[weekday(now)]})</div>
-      ${classRows || '<div class="empty">오늘 수업 없음. 그렇다고 놀라는 날은 아니다</div>'}</div>
+      ${classRows || '<div class="empty">오늘 수업 없음. 그렇다고 노는 날은 아닐세</div>'}</div>
     <div class="sec"><div class="sec-title">📌 다가오는 마감 (7일)</div>
-      ${taskRows || '<div class="empty">급한 마감 없음. 방심은 금물</div>'}</div>
+      ${taskRows || '<div class="empty">급한 마감 없음. 방심은 금물일세</div>'}</div>
     <div class="sec"><div class="sec-title">🗓 오늘 일정</div>
       ${eventRows || calHint(cal)}</div>`;
 }
@@ -95,7 +103,7 @@ function renderTodos() {
   const s = Store.get();
   const list = $('#todoList');
   list.innerHTML = '';
-  if (!s.todos.length) list.innerHTML = '<li class="empty" style="background:none">처방 없음. …할 일 적어</li>';
+  if (!s.todos.length) list.innerHTML = '<li class="empty" style="background:none">처방 없음. 할 일을 적게</li>';
 
   for (const t of s.todos) {
     const li = document.createElement('li');
@@ -114,8 +122,8 @@ function renderTodos() {
   const total = s.todos.length;
   const done = s.todos.filter((t) => t.done).length;
   $('#progressBar').style.width = total ? `${(done / total) * 100}%` : '0';
-  $('#progressText').textContent = !total ? '할 일 없어? …진짜?'
-    : done === total ? `…다 했네. 인정 (${done}/${total})` : `${done}/${total} 했음 · 나머지도 해`;
+  $('#progressText').textContent = !total ? '할 일이 없다고? …정말인가?'
+    : done === total ? `…다 했군. 인정하지 (${done}/${total})` : `${done}/${total} 했군 · 나머지도 하게`;
   $('#todoBadge').textContent = total - done || '';
 }
 
@@ -138,13 +146,14 @@ $('#todoForm').addEventListener('submit', (e) => {
 $('#clearDone').addEventListener('click', () => Store.update((s) => { s.todos = s.todos.filter((t) => !t.done); }));
 
 /* ───────── 연동 ───────── */
-window.IntState = { calendar: { on: false, events: [] }, notion: { connected: false } };
+window.IntState = { calendar: { on: false, events: [] }, notion: { connected: false }, lms: { connected: false, items: [] } };
 const ERR = {
-  denied: '맥이 캘린더 접근을 막았어. 시스템 설정 → 개인정보 보호 및 보안 → 캘린더(또는 자동화)에서 K박사를 켜.',
-  not_mac: '맥에서만 돼.', failed: '캘린더를 못 읽었어. 다시 시도해 봐.',
-  no_token: '시크릿 키를 넣어.', bad_link: '데이터베이스 링크가 이상해. 데이터베이스 페이지에서 링크 복사한 거 맞아?',
-  bad_token: '시크릿 키가 틀렸어.', not_shared: '그 데이터베이스에 통합이 연결 안 돼 있어. 2번 단계 다시 해.',
-  rate: '노션이 잠깐 쉬래. 조금 있다 다시.', not_connected: '연결 안 됨',
+  denied: '맥이 캘린더를 막아 두었네. 시스템 설정 → 개인정보 보호 및 보안 → 캘린더에서 K박사를 켜게.',
+  not_mac: '맥에서만 되네.', failed: '캘린더를 못 읽었네. 다시 해 보게.',
+  no_token: '시크릿 키를 넣게.', bad_link: '데이터베이스 링크가 이상하군. 데이터베이스 페이지에서 복사한 게 맞나?',
+  bad_token: '시크릿 키가 틀렸네.', not_shared: '그 데이터베이스에 통합이 연결 안 되어 있네. 2번 단계를 다시 하게.',
+  rate: '노션이 잠시 쉬라는군. 조금 있다 다시 하게.', not_connected: '연결 안 됨',
+  bad_url: '주소가 틀렸네. 캘린더 피드 주소를 통째로 복사해 오게.', not_ics: '그건 캘린더 피드 주소가 아닐세.',
 };
 const ago = (t) => { if (!t) return '아직 안 함'; const m = Math.round((Date.now() - t) / 60000); return m < 1 ? '방금' : m < 60 ? `${m}분 전` : `${Math.round(m / 60)}시간 전`; };
 
@@ -157,7 +166,30 @@ function renderLink() {
     $('#notionState').classList.toggle('bad', !!n.lastError);
   }
 }
-function setInt(st) { if (st) window.IntState = st; renderLink(); renderToday(); }
+function renderLms() {
+  const l = window.IntState.lms || { connected: false, items: [] };
+  $('#lmsOn').hidden = !l.connected;
+  $('#lmsForm').hidden = l.connected;
+  if (l.connected) {
+    const left = l.items.filter((x) => x.due > Date.now()).length;
+    $('#lmsState').textContent = l.error ? `⚠️ ${ERR[l.error] || l.error}` : `✅ 다가오는 마감 ${left}개 · ${ago(l.updated)}`;
+    $('#lmsState').classList.toggle('bad', !!l.error);
+  }
+}
+$('#lmsForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  $('#lmsConnect').disabled = true;
+  $('#lmsMsg').textContent = '읽는 중…';
+  const r = await bridge.lmsConnect($('#lmsUrl').value);
+  $('#lmsConnect').disabled = false;
+  if (r.ok) { $('#lmsUrl').value = ''; $('#lmsMsg').textContent = ''; bridge.relay({ type: 'say', text: 'LMS 연결했네. 이제 마감은 내가 챙기겠네' }); }
+  else $('#lmsMsg').textContent = `어허. ${ERR[r.error] || r.detail || r.error}`;
+  setInt(await bridge.intStatus());
+});
+$('#lmsRefresh').addEventListener('click', async () => { $('#lmsState').textContent = '읽는 중…'; await bridge.lmsRefresh(); setInt(await bridge.intStatus()); });
+$('#lmsOff').addEventListener('click', async () => { if (!confirm('LMS 연결을 끊겠나?')) return; await bridge.lmsDisconnect(); setInt(await bridge.intStatus()); });
+
+function setInt(st) { if (st) window.IntState = st; renderLink(); renderLms(); renderToday(); }
 
 $('#linkBack').addEventListener('click', () => openTab('chat'));
 
@@ -167,7 +199,7 @@ $('#notionForm').addEventListener('submit', async (e) => {
   $('#notionMsg').textContent = '연결하는 중…';
   const r = await bridge.notionConnect($('#notionToken').value, $('#notionLink').value);
   $('#notionConnect').disabled = false;
-  if (r.ok) { $('#notionToken').value = ''; $('#notionLink').value = ''; $('#notionMsg').textContent = ''; window.Doc.smug(3000); bridge.relay({ type: 'say', text: '노션 붙였다. 이제 거기서 적어도 내가 다 본다' }); }
+  if (r.ok) { $('#notionToken').value = ''; $('#notionLink').value = ''; $('#notionMsg').textContent = ''; window.Doc.smug(3000); bridge.relay({ type: 'say', text: '노션을 붙였네. 이제 거기 적어도 내가 다 보겠네' }); }
   else $('#notionMsg').textContent = `어허. ${ERR[r.error] || r.detail || r.error}`;
   setInt(await bridge.intStatus());
 });
@@ -177,13 +209,13 @@ $('#notionSync').addEventListener('click', async () => {
   setInt(await bridge.intStatus());
 });
 $('#notionOff').addEventListener('click', async () => {
-  if (!confirm('노션 연결을 끊을까? (양쪽 할 일은 그대로 남아)')) return;
+  if (!confirm('노션 연결을 끊겠나? (양쪽 할 일은 그대로 남네)')) return;
   await bridge.notionDisconnect();
   setInt(await bridge.intStatus());
 });
 
 /* ───────── 시작 ───────── */
-function renderAll() { renderToday(); renderTodos(); renderLink(); }
+function renderAll() { renderToday(); renderTodos(); renderLink(); renderLms(); }
 
 (async () => {
   await Store.init();

@@ -1,14 +1,17 @@
 {
-  "version": 8,
+  "version": 9,
   "minShell": 99,
   "files": [
     "claude-bridge.js",
     "integrations/calendar.js",
+    "integrations/lms.js",
     "integrations/notion.js",
     "main.js",
     "package.json",
     "preload.js",
     "src/app.js",
+    "src/brief.html",
+    "src/brief.js",
     "src/chart.html",
     "src/chart.js",
     "src/chat.js",
@@ -19,7 +22,7 @@
     "src/style.css",
     "updater.js"
   ],
-  "notes": "산타 바니 의상 추가(우클릭 → 옷 갈아입기), 브이 포즈 제거",
+  "notes": "교수님 말투, 새 표정(짜증·지침·혐오), 안경 반짝, 걷기·작업 중 연구, 한번 클릭 브리핑/두번 클릭 차트, KUTV 강조, LMS 연동",
   "date": "2026-12-15",
   "minLoader": 1
 }

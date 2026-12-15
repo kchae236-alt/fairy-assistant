@@ -19,32 +19,37 @@ function greeting() {
   const h = now.getHours();
   const first = Store.classesOn().find((c) => toMin(c.start) > h * 60 + now.getMinutes());
   const ev = nextEvent();
-  if (h >= 6 && h < 11 && first) return `어허, 첫 수업 ${first.start} ${first.course.name}. 5분 전엔 앉아 있어라`;
-  if (ev && ev.start - now < 3 * 3600000) return `${timeStr(new Date(ev.start))} ${ev.title}. 잊은 척하지 마`;
-  if (h < 6) return '지금이 몇 시인 줄은 알지? 쯧';
-  if (h < 11) return '…이제 일어났냐. 해가 중천이다';
-  if (h < 14) return '밥은 제때 먹었냐. 대충 때우지 말고';
-  if (h < 18) return '오후다. 오전에 한 건 뭔데';
-  if (h < 22) return '오늘 한 거 정확히 말해봐';
-  return '내일 1교시 있는 거 아니지? …자라';
+  if (h >= 6 && h < 11 && first) return `첫 수업이 ${first.start} ${first.course.name}일세. 5분 전엔 앉아 있게`;
+  if (ev && ev.start - now < 3 * 3600000) return `${timeStr(new Date(ev.start))}에 ${ev.title} 있네. 잊은 척하지 말게`;
+  if (h < 6) return '자네, 지금이 몇 시인지는 알고 있나?';
+  if (h < 11) return '이제 일어났나. 해가 중천일세';
+  if (h < 14) return '식사는 제때 했나? 대충 때우지 말게';
+  if (h < 18) return '오후일세. 오전에 한 건 뭔가?';
+  if (h < 22) return '오늘 한 일을 정확히 말해 보게';
+  return '내일 1교시는 아니겠지? 이제 자게';
 }
 
 const chatter = [
-  '자세 펴. 거북목 된다', '물 마셔. 커피 말고', '그 창 닫아. 딴짓하는 거 다 보여',
-  '할 일 확인은 했냐', '책상 정리 좀 해라', '쯧. 폰 내려놔', '"이따가"는 안 한다는 뜻이지',
-  '오늘 할 일, 오늘 해', '…내가 몇 번을 말해', '눌러봐. 차트 보여줄 테니까',
+  '자세를 펴게. 거북목 되네', '물 좀 마시게. 커피 말고', '그 창은 닫게. 딴짓하는 거 다 보이네',
+  '할 일은 확인했나?', '책상 정리부터 하게', '휴대폰은 내려놓게', '"이따가"는 안 하겠다는 뜻이지',
+  '오늘 할 일은 오늘 하게', '내가 몇 번을 말하나', '한 번 누르면 오늘 브리핑을 해 주겠네',
 ];
-const catTalk = ['…뭘 봐. 할 일이나 해', '심심한 거 아니거든', '쯧, 귀찮게', '할 말 있으면 눌러서 정확히 해', '…칭찬하면 받아는 준다'];
+const catTalk = ['뭘 보나. 할 일이나 하게', '심심한 거 아닐세', '쯧, 귀찮게 하는군', '할 말 있으면 정확히 하게', '…칭찬이라면 받아 두지'];
+const tiredTalk = ['…자네 과제 채점하다 기가 다 빨렸네', '오늘은 좀 지치는군…', '연구가 끝이 없네…'];
+const annoyedTalk = ['…흠. 그게 최선인가?', '내가 같은 말을 몇 번 해야 하나', '자네 때문에 혈압이 오르네'];
 
 function idleTalk() {
   const s = Store.get();
   const soon = Store.upcomingTasks(2)[0];
   const left = s.todos.filter((t) => !t.done).length;
   const r = Math.random();
-  if (fairy.classList.contains('angry')) return;
-  if (soon && r < 0.35) { say(`${soon.title} ${ddayLabel(dday(soon.due))}. 시작은 했냐?`); smug(); }
-  else if (left && r < 0.55) { say(`할 일 ${left}개. 하나도 안 줄었다?`); smug(); }
-  else if (r < 0.8) { setMood('cat', 10000); say(pick(catTalk)); }
+  if (fairy.classList.contains('angry') || fairy.classList.contains('researching')) return;
+  if (soon && r < 0.3) { say(`${soon.title} ${ddayLabel(dday(soon.due))}일세. 시작은 했나?`); smug(); }
+  else if (left >= 6 && r < 0.45) { setMood('annoyed', 6000); say(`할 일이 ${left}개나 쌓였네. 하나도 안 줄었군`); }
+  else if (left && r < 0.5) { say(`할 일이 ${left}개 남았네`); smug(); }
+  else if (r < 0.62 && (new Date().getHours() >= 23 || new Date().getHours() < 5)) { setMood('drained', 9000); say(pick(tiredTalk)); }
+  else if (r < 0.72) { setMood('annoyed', 5000); say(pick(annoyedTalk)); }
+  else if (r < 0.86) { setMood('cat', 10000); say(pick(catTalk)); }
   else say(pick(chatter));
 }
 
@@ -91,7 +96,8 @@ function lateItems(now = new Date()) {
   return items;
 }
 
-const POSES = ['cross', 'point', 'glasses', 'back', 'poke'];
+const POSES = ['cross', 'point', 'glasses', 'back', 'poke', 'limp', 'sit'];
+const MOODS = ['angry', 'happy', 'cat', 'annoyed', 'drained', 'disgust'];
 function setPose(p) {
   POSES.forEach((x) => fairy.classList.remove(`pose-${x}`));
   fairy.classList.add(`pose-${p}`);
@@ -101,14 +107,15 @@ let moodTimer;
 // 표정 + 포즈: 화남 → 삿대질, 기쁨 → 뒷짐, 고양이 입 → 뒷짐 (가끔 볼 콕)
 function setMood(m, ms) {
   clearTimeout(moodTimer);
-  fairy.classList.remove('angry', 'happy', 'cat');
-  if (m) fairy.classList.add(m);
-  setPose(m === 'angry' ? 'point' : m === 'happy' ? 'back' : m === 'cat' ? (Math.random() < 0.7 ? 'back' : 'poke') : 'cross');
+  fairy.classList.remove(...MOODS);
+  if (MOODS.includes(m)) fairy.classList.add(m); else m = null;
+  const pose = { angry: 'point', happy: 'back', cat: Math.random() < 0.7 ? 'back' : 'poke', annoyed: 'cross', drained: 'limp', disgust: 'cross' }[m];
+  setPose(fairy.classList.contains('researching') && !m ? 'sit' : pose || 'cross');
   if (ms) moodTimer = setTimeout(() => setMood(lateItems().length ? 'angry' : null), ms);
 }
 // 말할 때 가끔 안경 척
 function smug(ms = 4000) {
-  if (['angry', 'cat', 'happy'].some((c) => fairy.classList.contains(c))) return;
+  if (MOODS.some((c) => fairy.classList.contains(c)) || fairy.classList.contains('researching')) return;
   setPose('glasses');
   clearTimeout(moodTimer);
   moodTimer = setTimeout(() => setMood(lateItems().length ? 'angry' : null), ms);
@@ -121,7 +128,7 @@ function scold(item) {
   say(SCOLD, 9000, true);
   if (item) {
     try {
-      const n = new Notification(SCOLD, { body: `${item.label} — 시간 지났다. 변명은 안 받는다` });
+      const n = new Notification(SCOLD, { body: `${item.label} — 마감이 지났네. 변명은 듣지 않겠네` });
       n.onclick = () => togglePanel(true);
     } catch {}
   }
@@ -144,16 +151,43 @@ function checkReminders() {
   for (const c of Store.classesOn(now)) {
     const left = toMin(c.start) - nowMin;
     if (left > 0 && left <= 10 && once(`class:${today}:${c.course.id}:${c.start}`)) {
-      notify(`📚 ${c.course.name}`, `${left}분 전이다. 아직도 안 갔냐${c.course.room ? ` (${c.course.room})` : ''}`, 'timetable');
+      notify(`📚 ${c.course.name}`, `${left}분 전일세. 아직도 출발 안 했나?${c.course.room ? ` (${c.course.room})` : ''}`, 'timetable');
     }
   }
 
   for (const e of calEvents()) {
     if (e.allDay) continue;
     const left = Math.round((e.start - now.getTime()) / 60000);
+    const k = U.isKutv(e);
+    if (k && left > 10 && left <= 30 && once(`event30:${e.title}:${e.start}`)) {
+      bridge.comeHere();
+      notify(`🎬 KUTV ${e.title}`, `${left}분 뒤일세. 쿠티비 일은 늦으면 안 되네${e.loc ? ` (${e.loc})` : ''}`);
+    }
     if (left > 0 && left <= 10 && once(`event:${e.title}:${e.start}`)) {
-      notify(`🗓 ${e.title}`, `${left}분 전. 늦으면 잘못했어 안했어다${e.loc ? ` (${e.loc})` : ''}`);
+      if (k) bridge.comeHere();
+      notify(`${k ? '🎬 KUTV' : '🗓'} ${e.title}`, `${left}분 전일세. 늦으면 잘못했어 안했어${e.loc ? ` (${e.loc})` : ''}`);
       smug(6000);
+    }
+  }
+
+  // 마감 임박: 할 일 30분 전, LMS 마감 하루 전·1시간 전 → 박사가 직접 와서 알려줌
+  for (const t of Store.get().todos) {
+    if (t.done || !t.due) continue;
+    const mins = (new Date(t.due) - now) / 60000;
+    if (mins > 0 && mins <= 30 && once(`todo30:${t.id}`)) {
+      bridge.comeHere();
+      notify('💊 마감 임박', `"${t.text}" ${Math.round(mins)}분 남았네. 지금 하게`);
+    }
+  }
+  for (const x of intState.lms?.items || []) {
+    const mins = (x.due - now.getTime()) / 60000;
+    const label = `${x.course ? `[${x.course}] ` : ''}${x.title}`;
+    if (mins > 0 && mins <= 60 && once(`lms1h:${x.uid || x.title}:${x.due}`)) {
+      bridge.comeHere(); setMood('annoyed', 6000);
+      notify('🎓 LMS 마감 1시간 전', `${label} — 제출은 했나?`);
+    } else if (mins > 60 && mins <= 24 * 60 && now.getHours() >= 9 && once(`lms1d:${x.uid || x.title}:${x.due}`)) {
+      bridge.comeHere();
+      notify('🎓 LMS 마감 내일까지', `${label} — 미리 끝내 두게`);
     }
   }
 
@@ -163,7 +197,8 @@ function checkReminders() {
     const label = `${course ? `[${course.name}] ` : ''}${t.title}`;
     const minsLeft = (new Date(t.due) - now) / 60000;
     if (minsLeft > 0 && minsLeft <= 60 && once(`task:${t.id}:1h`)) {
-      notify(`⏰ ${t.kind} 마감 1시간 전`, `${label} — 지금 안 하면 끝이다`, 'tasks');
+      bridge.comeHere();
+      notify(`⏰ ${t.kind} 마감 1시간 전`, `${label} — 지금 안 하면 끝일세`, 'tasks');
       continue;
     }
     const d = dday(t.due);
@@ -193,18 +228,47 @@ async function release() {
   pressing = false;
   fairy.classList.remove('dragging');
   const moved = await bridge.dragEnd();
-  if (!moved) {
-    togglePanel();
+  if (!moved) onClick();
+}
+
+// 한 번 누르면 브리핑, 두 번 누르면 진료 차트 열기/닫기. 너무 많이 누르면 화냄
+let clickTimer = null;
+const clicks = [];
+function onClick() {
+  const now = Date.now();
+  clicks.push(now);
+  while (clicks.length && now - clicks[0] > 4000) clicks.shift();
+  if (clicks.length >= 6) { // 4초 안에 6번 이상
+    clearTimeout(clickTimer); clickTimer = null;
+    clicks.length = 0;
+    bridge.briefHide();
+    setMood('angry', 6000);
+    say(pick(['그만 누르게! 내가 장난감인 줄 아나!', '자네 지금 뭐 하는 건가!', '한 번만 더 누르면 학점에 반영하겠네!']), 6000, true);
+    return;
   }
+  if (clicks.length === 4) { setMood('annoyed', 4000); say(pick(['…왜 자꾸 누르나', '용건이 있으면 말로 하게']), 4000); }
+  if (clickTimer) { // 두 번째 클릭 → 차트
+    clearTimeout(clickTimer); clickTimer = null;
+    togglePanel();
+    return;
+  }
+  clickTimer = setTimeout(() => { clickTimer = null; $('#bubble').classList.remove('show'); bridge.briefShow(); animate('hop'); }, 280);
 }
 fairy.addEventListener('pointerup', release);
 fairy.addEventListener('lostpointercapture', release);
 fairy.addEventListener('contextmenu', (e) => { e.preventDefault(); bridge.showMenu(); });
 
-bridge.onFly(({ flying, dir }) => {
-  fairy.classList.toggle('flying', flying);
-  fairy.style.setProperty('--tilt', `${dir * 10}deg`);
+bridge.onFly(({ flying, walking, dir, researching }) => {
+  fairy.classList.toggle('flying', !!flying);
+  fairy.classList.toggle('walking', !!walking);
+  if (dir) fairy.classList.toggle('face-left', dir < 0);
+  fairy.style.setProperty('--tilt', `${walking ? 0 : dir * 10}deg`);
   fairy.style.setProperty('--trail-x', dir < 0 ? '90px' : '-16px');
+  if (!!researching !== fairy.classList.contains('researching')) {
+    fairy.classList.toggle('researching', !!researching);
+    if (researching) { setMood(null); say(pick(['연구 좀 하고 있겠네. 자네는 할 일 하게', '…조용히 하게, 연구 중일세']), 4000); }
+    else setMood(lateItems().length ? 'angry' : null);
+  }
 });
 
 function animate(cls) {
@@ -228,6 +292,7 @@ bridge.onRelay((m) => {
   if (m.type === 'mood') setMood(m.mood || null, m.ms);
   else if (m.type === 'smug') smug(m.ms);
   else if (m.type === 'say' && typeof m.text === 'string') say(m.text.slice(0, 80));
+  else if (m.type === 'shout') { bridge.comeHere(); say(pick(['어허! 말 조심하게!', '자네 지금 교수한테 무슨 말인가!', '잘못했어 안했어!']), 6000, true); }
   else if (m.type === 'todoDone') {
     const wasAngry = fairy.classList.contains('angry');
     animate(Store.get().todos.some((x) => !x.done) ? 'hop' : 'party');

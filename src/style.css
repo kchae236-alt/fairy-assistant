@@ -56,7 +56,47 @@ body {
 /* 포즈 */
 .pose { display: none; }
 .fairy.pose-cross .p-cross, .fairy.pose-point .p-point, .fairy.pose-glasses .p-glasses,
-.fairy.pose-back .p-back, .fairy.pose-poke .p-poke { display: inline; }
+.fairy.pose-back .p-back, .fairy.pose-poke .p-poke, .fairy.pose-limp .p-limp, .fairy.pose-sit .p-sit { display: inline; }
+
+/* 새 표정: 짜증 · 기빨림(지치고 헬쓱) · 혐오 */
+.brows.annoyed, .brows.drained, .brows.disgust, .eyes-annoyed, .eyes-drained, .eyes-disgust,
+.mouth.annoyed, .mouth.drained, .mouth.disgust, .mark-annoyed, .mark-drained, .mark-disgust, .pale, .shine { display: none; }
+.fairy.annoyed .brows.normal, .fairy.drained .brows.normal, .fairy.disgust .brows.normal,
+.fairy.annoyed .eyes, .fairy.drained .eyes, .fairy.disgust .eyes,
+.fairy.annoyed .mouth.normal, .fairy.drained .mouth.normal, .fairy.disgust .mouth.normal { display: none; }
+.fairy.annoyed .brows.annoyed, .fairy.annoyed .eyes-annoyed, .fairy.annoyed .mouth.annoyed, .fairy.annoyed .mark-annoyed,
+.fairy.drained .brows.drained, .fairy.drained .eyes-drained, .fairy.drained .mouth.drained, .fairy.drained .mark-drained, .fairy.drained .pale,
+.fairy.disgust .brows.disgust, .fairy.disgust .eyes-disgust, .fairy.disgust .mouth.disgust, .fairy.disgust .mark-disgust { display: inline; }
+.mark-annoyed { animation: puff 0.5s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: center; }
+.fairy.annoyed .body { animation: tap 0.5s ease-in-out infinite; }
+@keyframes tap { 50% { transform: translateY(1.5px); } }
+.fairy.drained .glasses { transform: translate(0, 2.2px) rotate(-5deg); transform-box: fill-box; transform-origin: center; }
+.fairy.drained .body { transform: translateY(4px) scaleY(0.97); }
+.fairy.drained { animation-duration: 6s; filter: drop-shadow(0 5px 5px rgba(0, 0, 0, 0.22)) saturate(0.7); }
+.mouth.drained path:nth-child(2) { animation: soul 2.4s ease-in-out infinite; transform-box: fill-box; transform-origin: left center; }
+@keyframes soul { 50% { transform: translate(1px, -2px) scale(1.08); } }
+.fairy.disgust .body { transform: rotate(-6deg) translateX(-3px); }
+
+/* 안경 척: 반짝 */
+.fairy.pose-glasses:not(.angry) .shine { display: inline; }
+.shine .star { animation: twinkle 0.9s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: center; }
+.shine .star.s2 { animation-delay: 0.45s; }
+@keyframes twinkle { from { transform: scale(0.5) rotate(0); opacity: 0.4; } to { transform: scale(1.25) rotate(45deg); opacity: 1; } }
+
+/* 걷기 */
+.leg { transform-box: fill-box; transform-origin: 50% 0; }
+.fairy.walking { animation: walkbob 0.5s ease-in-out infinite; }
+.fairy.walking .leg-l { animation: step 0.5s ease-in-out infinite alternate; }
+.fairy.walking .leg-r { animation: step 0.5s ease-in-out infinite alternate-reverse; }
+.fairy.walking.face-left svg { transform: scaleX(-1); }
+@keyframes step { from { transform: rotate(-11deg); } to { transform: rotate(11deg); } }
+@keyframes walkbob { 50% { transform: translateY(-2px); } }
+
+/* 연구 중 (작업할 때 화면 아래에 앉아서) */
+.fairy.researching { animation: none; }
+.fairy.researching .page { animation: flip 5s ease-in-out infinite; transform-box: fill-box; transform-origin: left center; }
+@keyframes flip { 0%, 80%, 100% { transform: scaleX(1); } 88% { transform: scaleX(-1); } }
+.fairy.researching .eyes { animation: none; transform: translateY(1.4px); }
 
 /* 날아다닐 때 바람 자국 */
 .fairy::after {
@@ -290,3 +330,28 @@ body.chart-page { justify-content: stretch; align-items: stretch; }
 
 /* 옷 갈아입기 */
 .fairy:not(.santa) .outfit-santa, .fairy.santa .outfit-coat { display: none; }
+
+/* KUTV 일정 강조 */
+.row.kutv { background: linear-gradient(90deg, #ffe9f2, #fff6fa); border-left: 3px solid #e0337a; border-radius: 8px; }
+.row.kutv .main { font-weight: 800; color: #a1124f; }
+.kutv-tag { font-size: 10px; font-weight: 900; color: #fff; background: #e0337a; border-radius: 5px; padding: 1px 5px; letter-spacing: 0.5px; }
+
+/* 한 번 클릭 브리핑 */
+body.brief-page { margin: 0; padding: 6px; background: transparent; display: block; }
+.brief { background: #fffef9; border: 2px solid #2f2a33; border-radius: 14px; padding: 10px 12px 8px; box-shadow: 0 6px 16px rgba(0, 0, 0, 0.18); font-size: 12.5px; color: #2f2a33; cursor: pointer; }
+.brief-head { display: flex; justify-content: space-between; align-items: baseline; font-size: 13px; }
+.brief-head span { color: #7d8492; font-size: 11.5px; }
+.brief-say { margin: 5px 0 6px; padding: 6px 8px; background: #f1f3f6; border-radius: 8px; line-height: 1.45; }
+.b-sec { font-size: 11px; font-weight: 800; color: #3b5a8c; margin: 7px 0 3px; }
+.b-row { display: flex; align-items: center; gap: 6px; padding: 3px 4px; border-radius: 6px; }
+.b-ic { flex: none; width: 18px; text-align: center; }
+.b-row .kutv-tag { font-size: 8.5px; padding: 1px 3px; }
+.b-main { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.b-sub { flex: none; color: #6b7180; font-size: 11.5px; }
+.b-row.kutv { background: #ffe9f2; border-left: 3px solid #e0337a; }
+.b-row.kutv .b-main { font-weight: 800; color: #a1124f; }
+.b-row.due .b-sub { color: #c25a00; font-weight: 700; }
+.b-row.late { background: #fff0f1; }
+.b-row.late .b-sub { color: #c0182b; font-weight: 800; }
+.b-empty { color: #8a909c; padding: 2px 4px; }
+.brief-foot { margin-top: 7px; font-size: 10.5px; color: #a0a6b2; text-align: right; }
