@@ -6,6 +6,7 @@ const claude = require('./claude-bridge');
 const calendar = require('./integrations/calendar');
 const notion = require('./integrations/notion');
 const lms = require('./integrations/lms');
+const everytime = require('./integrations/everytime');
 const uiFile = (f) => path.join(__dirname, 'src', f);
 
 if (process.platform === 'linux') {
@@ -443,6 +444,13 @@ ipcMain.on('menu:show', () => {
           { label: '연결 끊기', click: () => { lms.disconnect(); pushStatus(); } },
         ] }
       : { label: 'LMS 연결하기…', click: () => showChart('link') },
+    everytime.status().connected
+      ? { label: '에브리타임', submenu: [
+          { label: `시간표 수업 ${everytime.status().subjects.length}개 연결됨`, enabled: false },
+          { label: '지금 새로고침', click: () => refreshEverytime() },
+          { label: '연결 끊기', click: () => ipcMain.emit('et:disconnect-menu') },
+        ] }
+      : { label: '에브리타임 연결하기…', click: () => showChart('link') },
     { label: '캘린더 연동', type: 'checkbox', checked: cal.on, click: () => { cal.on = !cal.on; fs.writeFileSync(calFile(), JSON.stringify({ on: cal.on })); if (cal.on) refreshCalendar(); else { cal.events = []; pushStatus(); } } },
     { type: 'separator' },
     { label: '컴퓨터 켤 때 같이 실행', type: 'checkbox', checked: login, click: () => app.setLoginItemSettings({ openAtLogin: !login }) },
@@ -471,8 +479,11 @@ try { cal.on = JSON.parse(fs.readFileSync(calFile(), 'utf8')).on !== false; } ca
 function sendAll(ch, data) {
   for (const w of [fairyWin, dashWin, chartWin, briefWin]) if (w && !w.isDestroyed()) w.webContents.send(ch, data);
 }
-const calStatus = () => ({ on: cal.on, events: cal.events, error: cal.error, updated: cal.updated, loading: cal.loading, mac: process.platform === 'darwin' });
-const integrationStatus = () => ({ calendar: calStatus(), notion: notion.status(), lms: lms.status() });
+const calStatus = () => ({ denyKind: calendar.lastDenied(), on: cal.on, events: cal.events, error: cal.error, updated: cal.updated, loading: cal.loading, mac: process.platform === 'darwin' });
+const integrationStatus = () => ({ calendar: calStatus(), notion: notion.status(), lms: lms.status(), everytime: everytime.status() });
+
+async function refreshEverytime() { const st = await everytime.refresh(); pushStatus(); return st; }
+
 const pushStatus = () => sendAll('integrations:changed', integrationStatus());
 
 async function refreshCalendar() {
@@ -494,7 +505,7 @@ ipcMain.handle('cal:enable', async (_e, on) => {
   return refreshCalendar();
 });
 ipcMain.handle('cal:refresh', () => refreshCalendar());
-ipcMain.on('cal:settings', () => require('electron').shell.openExternal('x-apple.systempreferences:com.apple.preference.security?Privacy_Calendars'));
+ipcMain.on('cal:settings', () => require('electron').shell.openExternal('x-apple.systempreferences:com.apple.preference.security?' + (calendar.lastDenied() === 'automation' ? 'Privacy_Automation' : 'Privacy_Calendars')));
 ipcMain.handle('cal:add', async (_e, a) => {
   if (!cal.on) return { error: 'off' };
   const start = Number(a?.start), end = Number(a?.end) || start + 3600000;
@@ -530,6 +541,18 @@ ipcMain.handle('notion:disconnect', () => { const st = notion.disconnect(); push
 ipcMain.handle('notion:sync', () => runNotionSync());
 ipcMain.handle('lms:connect', async (_e, url) => { const r = await lms.connect(url); pushStatus(); return r; });
 ipcMain.handle('lms:disconnect', () => { const st = lms.disconnect(); pushStatus(); return st; });
+ipcMain.handle('et:connect', async (_e, url) => { const r = await everytime.connect(url); pushStatus(); return r; });
+ipcMain.handle('et:disconnect', () => {
+  const st = everytime.disconnect();
+  if (state && Array.isArray(state.courses)) { state.courses = state.courses.filter((c) => c.source !== 'everytime'); writeState(); broadcast(); }
+  pushStatus(); return st;
+});
+ipcMain.handle('et:refresh', () => refreshEverytime());
+ipcMain.on('et:disconnect-menu', () => {
+  everytime.disconnect();
+  if (state && Array.isArray(state.courses)) { state.courses = state.courses.filter((c) => c.source !== 'everytime'); writeState(); broadcast(); }
+  pushStatus();
+});
 ipcMain.handle('lms:refresh', async () => { const st = await lms.refresh(); pushStatus(); return st; });
 
 /* ───────── 자동 업데이트 ───────── */
@@ -579,6 +602,8 @@ app.whenReady().then(async () => {
   scheduleNotionSync(3000);
   lms.refresh().then(pushStatus);
   setInterval(() => lms.refresh().then(pushStatus), 30 * 60 * 1000); // 30분마다 LMS 마감 새로고침
+  refreshEverytime();
+  setInterval(refreshEverytime, 6 * 60 * 60 * 1000); // 6시간마다 시간표 새로고침
   setInterval(() => scheduleNotionSync(0), 5 * 60 * 1000); // 5분마다 노션 동기화 // 20초 무사히 버티면 이 버전은 정상
   // 예전 방식 업데이트 폴더 정리
   try { fs.rmSync(path.join(app.getPath('userData'), 'ui-updates'), { recursive: true, force: true }); } catch {}

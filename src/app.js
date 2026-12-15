@@ -55,8 +55,26 @@ function idleTalk() {
 
 /* ───────── 캘린더 일정 (🔗 연동에서 켰을 때) ───────── */
 let intState = { calendar: { on: false, events: [] } };
-bridge.intStatus().then((st) => { if (st) intState = st; });
-bridge.onIntChanged((st) => { if (st) intState = st; });
+bridge.intStatus().then((st) => { if (st) { intState = st; applyEverytime(st.everytime); } });
+bridge.onIntChanged((st) => { if (st) { intState = st; applyEverytime(st.everytime); } });
+
+// 에브리타임 시간표 → 현재 학기 수업으로 반영 (직접 넣은 수업은 그대로 둠)
+function applyEverytime(et) {
+  if (!et?.connected || !et.subjects?.length) return;
+  const s = Store.get();
+  if (!s) return setTimeout(() => applyEverytime(et), 500);
+  const sem = s.currentSemester;
+  const old = s.courses.filter((c) => c.source === 'everytime' && c.semesterId === sem);
+  const next = et.subjects.map((x, i) => {
+    const prev = old.find((c) => c.name === x.name);
+    return { id: prev?.id || U.uid(), semesterId: sem, source: 'everytime', name: x.name, prof: x.prof || '',
+      room: x.slots[0]?.room || '', color: prev?.color || U.COLORS[i % U.COLORS.length],
+      slots: x.slots.map((t) => ({ day: t.day, start: t.start, end: t.end, room: t.room || '' })) };
+  });
+  const strip = (l) => JSON.stringify(l.map(({ id, ...r }) => r));
+  if (strip(old) === strip(next)) return;
+  Store.update((st) => { st.courses = st.courses.filter((c) => !(c.source === 'everytime' && c.semesterId === sem)).concat(next); });
+}
 const calEvents = () => (intState.calendar?.on ? intState.calendar.events || [] : []);
 const nextEvent = () => calEvents().find((e) => !e.allDay && e.start > Date.now());
 

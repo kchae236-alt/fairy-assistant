@@ -37,7 +37,9 @@ document.querySelectorAll('.tab').forEach((tab) =>
 /* ───────── 오늘 ───────── */
 function calHint(cal) {
   if (!cal?.on) return '<div class="empty">캘린더 연동 꺼짐 (K박사 우클릭 → 캘린더 연동)</div>';
-  if (cal.error === 'denied') return '<div class="empty">맥이 캘린더를 막아 두었네. <button class="text-btn" data-cal="settings">설정 열기</button> → K박사를 켜게</div>';
+  if (cal.error === 'denied') return cal.denyKind === 'automation'
+    ? '<div class="empty">맥이 캘린더 앱 연결을 막아 두었네. <button class="text-btn" data-cal="settings">설정 열기</button> → 자동화 → K박사 아래 "캘린더"를 켜게</div>'
+    : '<div class="empty">맥이 캘린더를 막아 두었네. <button class="text-btn" data-cal="settings">설정 열기</button> → K박사를 켜게</div>';
   if (cal.error === 'not_mac') return '<div class="empty">캘린더는 맥에서만 되네</div>';
   if (cal.error) return '<div class="empty">캘린더를 못 읽었네. <button class="text-btn" data-cal="retry">다시</button></div>';
   if (cal.loading && !cal.updated) return '<div class="empty">일정 읽는 중…</div>';
@@ -146,7 +148,7 @@ $('#todoForm').addEventListener('submit', (e) => {
 $('#clearDone').addEventListener('click', () => Store.update((s) => { s.todos = s.todos.filter((t) => !t.done); }));
 
 /* ───────── 연동 ───────── */
-window.IntState = { calendar: { on: false, events: [] }, notion: { connected: false }, lms: { connected: false, items: [] } };
+window.IntState = { calendar: { on: false, events: [] }, notion: { connected: false }, lms: { connected: false, items: [] }, everytime: { connected: false } };
 const ERR = {
   denied: '맥이 캘린더를 막아 두었네. 시스템 설정 → 개인정보 보호 및 보안 → 캘린더에서 K박사를 켜게.',
   not_mac: '맥에서만 되네.', failed: '캘린더를 못 읽었네. 다시 해 보게.',
@@ -154,6 +156,8 @@ const ERR = {
   bad_token: '시크릿 키가 틀렸네.', not_shared: '그 데이터베이스에 통합이 연결 안 되어 있네. 2번 단계를 다시 하게.',
   rate: '노션이 잠시 쉬라는군. 조금 있다 다시 하게.', not_connected: '연결 안 됨',
   bad_url: '주소가 틀렸네. 캘린더 피드 주소를 통째로 복사해 오게.', not_ics: '그건 캘린더 피드 주소가 아닐세.',
+  bad_et: 'everytime.kr/@… 으로 된 시간표 공유 링크를 넣게.',
+  private: '시간표를 못 읽었네. 공개 범위를 "전체 공개"로 바꿨나?', empty: '시간표가 비어 있군. 이번 학기 시간표가 맞나?',
 };
 const ago = (t) => { if (!t) return '아직 안 함'; const m = Math.round((Date.now() - t) / 60000); return m < 1 ? '방금' : m < 60 ? `${m}분 전` : `${Math.round(m / 60)}시간 전`; };
 
@@ -189,7 +193,29 @@ $('#lmsForm').addEventListener('submit', async (e) => {
 $('#lmsRefresh').addEventListener('click', async () => { $('#lmsState').textContent = '읽는 중…'; await bridge.lmsRefresh(); setInt(await bridge.intStatus()); });
 $('#lmsOff').addEventListener('click', async () => { if (!confirm('LMS 연결을 끊겠나?')) return; await bridge.lmsDisconnect(); setInt(await bridge.intStatus()); });
 
-function setInt(st) { if (st) window.IntState = st; renderLink(); renderLms(); renderToday(); }
+function renderEt() {
+  const t = window.IntState.everytime || { connected: false };
+  $('#etOn').hidden = !t.connected;
+  $('#etForm').hidden = t.connected;
+  if (t.connected) {
+    $('#etState').textContent = t.error ? `⚠️ ${ERR[t.error] || t.error}` : `✅ ${t.year || ''}${t.semester ? `-${t.semester}학기` : ''} 수업 ${t.subjects.length}개 · ${ago(t.updated)}`;
+    $('#etState').classList.toggle('bad', !!t.error);
+  }
+}
+$('#etForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  $('#etConnect').disabled = true;
+  $('#etMsg').textContent = '읽는 중…';
+  const r = await bridge.etConnect($('#etUrl').value);
+  $('#etConnect').disabled = false;
+  if (r.ok) { $('#etUrl').value = ''; $('#etMsg').textContent = ''; bridge.relay({ type: 'say', text: `시간표 받았네. 수업 ${r.subjects.length}개. 지각하면 알지?` }); }
+  else $('#etMsg').textContent = `어허. ${ERR[r.error === 'bad_url' ? 'bad_et' : r.error] || r.detail || r.error}`;
+  setInt(await bridge.intStatus());
+});
+$('#etRefresh').addEventListener('click', async () => { $('#etState').textContent = '읽는 중…'; await bridge.etRefresh(); setInt(await bridge.intStatus()); });
+$('#etOff').addEventListener('click', async () => { if (!confirm('에브리타임 연결을 끊겠나? 받아온 수업도 지워지네.')) return; await bridge.etDisconnect(); setInt(await bridge.intStatus()); });
+
+function setInt(st) { if (st) window.IntState = st; renderLink(); renderLms(); renderEt(); renderToday(); }
 
 $('#linkBack').addEventListener('click', () => openTab('chat'));
 
@@ -215,7 +241,7 @@ $('#notionOff').addEventListener('click', async () => {
 });
 
 /* ───────── 시작 ───────── */
-function renderAll() { renderToday(); renderTodos(); renderLink(); renderLms(); }
+function renderAll() { renderToday(); renderTodos(); renderLink(); renderLms(); renderEt(); }
 
 (async () => {
   await Store.init();

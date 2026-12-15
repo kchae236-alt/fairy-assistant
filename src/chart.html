@@ -91,6 +91,26 @@
         </form>
       </div>
 
+      <div class="sec link-card">
+        <div class="sec-title">📅 에브리타임 (시간표)</div>
+        <p class="muted small">시간표 공유 링크를 넣으면 수업이 오늘 탭·브리핑에 나오고, 수업 10분 전에 잔소리해요.</p>
+        <div id="etOn" hidden>
+          <div class="link-row"><span id="etState" class="link-state"></span></div>
+          <div class="link-row"><button id="etRefresh" class="add-btn">새로고침</button><button id="etOff" class="add-btn ghost">연결 끊기</button></div>
+        </div>
+        <form id="etForm">
+          <ol class="steps small">
+            <li>에브리타임 앱 → <b>시간표</b> → 오른쪽 위 <b>⚙︎</b></li>
+            <li><b>공개 범위</b>를 <b>전체 공개</b>로 바꾸기</li>
+            <li>같은 메뉴에서 <b>URL로 공유하기</b> → 링크 복사 (everytime.kr/@…)</li>
+            <li>아래에 붙여넣기</li>
+          </ol>
+          <input id="etUrl" type="text" placeholder="https://everytime.kr/@…" autocomplete="off" />
+          <button type="submit" id="etConnect" class="add-btn wide">에브리타임 연결</button>
+          <p id="etMsg" class="muted small"></p>
+        </form>
+      </div>
+
       <button id="linkBack" class="text-btn">← 상담으로 돌아가기</button>
     </div>
   </section>

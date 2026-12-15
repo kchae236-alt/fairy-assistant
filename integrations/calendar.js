@@ -60,6 +60,10 @@ function run(argv) {
 const APP_SCRIPT = String.raw`
 function run(argv) {
   const Cal = Application('Calendar');
+  const wasRunning = Cal.running();
+  try { return main(Cal, argv); } finally { if (!wasRunning) { try { Cal.quit(); } catch (e) {} } }
+}
+function main(Cal, argv) {
   if (argv[0] === 'list') {
     const from = new Date(Number(argv[1]) * 1000), to = new Date(Number(argv[2]) * 1000);
     const out = [];
@@ -99,11 +103,30 @@ function osa(name, body, args, timeout = 150000) {
   });
 }
 
+// 어느 방법이 통했는지 기억 (ek: EventKit 직접, app: 캘린더 앱에 부탁)
+let method = null;
+let lastDenied = null; // 'calendar' | 'automation'
+
+// 캘린더 앱 경로는 "자동화" 권한을 묻는다. 막히면 -1743.
+async function viaApp(args) {
+  const r = await osa('calendar-app.js', APP_SCRIPT, args);
+  if (r.error === 'denied') lastDenied = 'automation';
+  if (!r.error) method = 'app';
+  return r;
+}
+
 async function call(args) {
+  if (method === 'app') return viaApp(args);
   const r = await osa('calendar-ek.js', EK_SCRIPT, args);
-  if (!r.error || r.error === 'denied' || r.error === 'not_mac') return r;
-  console.error('EventKit 실패, 캘린더 앱으로 재시도:', r.detail);
-  return osa('calendar-app.js', APP_SCRIPT, args);
+  if (r.error === 'not_mac') return r;
+  if (!r.error) { method = 'ek'; lastDenied = null; return r; }
+  // 서명 안 된 앱은 osascript의 EventKit 요청이 권한 창 없이 조용히 거절될 때가 많다.
+  // 그럴 땐 캘린더 앱에게 대신 물어본다 (처음 한 번 "K박사가 캘린더를 제어하려고 합니다" 창이 뜸).
+  console.error('EventKit 안 됨, 캘린더 앱으로 재시도:', r.error, r.status, r.detail || '');
+  const r2 = await viaApp(args);
+  if (!r2.error) lastDenied = null;
+  else if (r2.error !== 'denied' && r.error === 'denied') lastDenied = 'calendar';
+  return r2.error && r.error === 'denied' && r2.error !== 'denied' ? r : r2;
 }
 
 // from~to (ms) 사이 일정
@@ -117,4 +140,4 @@ async function add({ title, start, end, allDay }) {
   return call(['add', JSON.stringify({ title, start, end, allDay })]);
 }
 
-module.exports = { list, add };
+module.exports = { list, add, lastDenied: () => lastDenied };

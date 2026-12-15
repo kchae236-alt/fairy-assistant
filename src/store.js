@@ -9,7 +9,7 @@
     chartToggle() {}, chartHide() {}, onChartShown() {}, relay() {}, onRelay() {},
     intStatus: async () => ({ calendar: { on: false, events: [] }, notion: { connected: false }, lms: { connected: false, items: [] } }), onIntChanged() {},
     calEnable: async () => ({}), calRefresh: async () => ({}), calSettings() {}, calAdd: async () => ({ error: 'off' }),
-    notionConnect: async () => ({ ok: false, error: 'failed' }), notionDisconnect: async () => ({}), notionSync: async () => ({}), lmsConnect: async () => ({ ok: false, error: 'failed' }), lmsDisconnect: async () => ({}), lmsRefresh: async () => ({}),
+    notionConnect: async () => ({ ok: false, error: 'failed' }), notionDisconnect: async () => ({}), notionSync: async () => ({}), lmsConnect: async () => ({ ok: false, error: 'failed' }), lmsDisconnect: async () => ({}), lmsRefresh: async () => ({}), etConnect: async () => ({ ok: false, error: 'failed' }), etDisconnect: async () => ({}), etRefresh: async () => ({}),
     briefShow() {}, briefHide() {}, briefResize() {}, onBriefRefresh() {},
   };
 

@@ -39,5 +39,8 @@ contextBridge.exposeInMainWorld('api', {
   lmsConnect: (url) => ipcRenderer.invoke('lms:connect', url),
   lmsDisconnect: () => ipcRenderer.invoke('lms:disconnect'),
   lmsRefresh: () => ipcRenderer.invoke('lms:refresh'),
+  etConnect: (url) => ipcRenderer.invoke('et:connect', url),
+  etDisconnect: () => ipcRenderer.invoke('et:disconnect'),
+  etRefresh: () => ipcRenderer.invoke('et:refresh'),
   notionSync: () => ipcRenderer.invoke('notion:sync'),
 });
