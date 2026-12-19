@@ -371,3 +371,15 @@ body.brief-page { margin: 0; padding: 6px; background: transparent; display: blo
 
 @keyframes shudder { 0%,100% { translate: 0 0; } 25% { translate: -0.8px 0.3px; } 75% { translate: 0.8px -0.3px; } }
 .fairy.drained .body ellipse[fill="#ffb0bd"] { display: none; }
+
+/* 부끄 · 싸이코 */
+.brows.shy, .brows.psycho, .eyes-shy, .eyes-psycho, .mouth.shy, .mouth.psycho, .mark-shy, .shade-psycho, .glare-psycho { display: none; }
+.fairy.shy .brows.normal, .fairy.shy .eyes, .fairy.shy .mouth.normal,
+.fairy.psycho .brows.normal, .fairy.psycho .eyes, .fairy.psycho .mouth.normal { display: none; }
+.fairy.shy .brows.shy, .fairy.shy .eyes-shy, .fairy.shy .mouth.shy, .fairy.shy .mark-shy { display: inline; }
+.fairy.psycho .brows.psycho, .fairy.psycho .eyes-psycho, .fairy.psycho .mouth.psycho, .fairy.psycho .shade-psycho, .fairy.psycho .glare-psycho { display: inline; }
+.fairy.shy .body ellipse[fill="#ffb0bd"], .fairy.psycho .body ellipse[fill="#ffb0bd"] { display: none; }
+.fairy.shy .body { animation: fidget 1.2s ease-in-out infinite; }
+.fairy.psycho .body { transform: rotate(9deg); transform-origin: 50% 70%; }
+.fairy.psycho { filter: drop-shadow(0 5px 6px rgba(40, 20, 60, 0.35)); }
+@keyframes fidget { 0%,100% { transform: rotate(-2deg); } 50% { transform: rotate(2deg) translateY(-1px); } }

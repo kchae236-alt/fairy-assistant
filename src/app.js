@@ -37,6 +37,8 @@ const chatter = [
 ];
 const catTalk = ['뭘 보나. 할 일이나 하게', '심심한 거 아닐세', '쯧, 귀찮게 하는군', '할 말 있으면 정확히 하게', '…칭찬이라면 받아 두지', '내가 좀 천재긴 하지', '이 정도 연구는 아침 먹기 전에 끝내네', '자네는 운이 좋아. 나 같은 교수를 만났으니'];
 const tiredTalk = ['…자네 과제 채점하다 기가 다 빨렸네', '오늘은 좀 지치는군…', '연구가 끝이 없네…'];
+const shyTalk = ['…뭘 그렇게 보나. 부, 부끄럽게', '흠흠. 아무것도 아닐세', '…칭찬해 달라는 건 아닐세'];
+const psychoTalk = ['후후… 마감이 지났는데 아직도 안 했군', '괜찮네… 난 아주 침착하네. 아주.', '자네가 할 때까지 계속 지켜보겠네. 계속.'];
 const annoyedTalk = ['…흠. 그게 최선인가?', '내가 같은 말을 몇 번 해야 하나', '자네 때문에 혈압이 오르네'];
 
 function idleTalk() {
@@ -44,10 +46,13 @@ function idleTalk() {
   const soon = Store.upcomingTasks(2)[0];
   const left = s.todos.filter((t) => !t.done).length;
   const r = Math.random();
+  // 마감 여러 개 넘긴 채 버티면 가끔 화 대신 섬뜩하게
+  if (lateItems().length >= 2 && r < 0.3 && !fairy.classList.contains('researching')) { setMood('psycho', 7000); say(pick(psychoTalk)); return; }
   if (fairy.classList.contains('angry') || fairy.classList.contains('researching')) return;
   if (soon && r < 0.3) { say(`${soon.title} ${ddayLabel(dday(soon.due))}일세. 시작은 했나?`); smug(); }
   else if (left >= 6 && r < 0.45) { setMood('annoyed', 6000); say(`할 일이 ${left}개나 쌓였네. 하나도 안 줄었군`); }
   else if (left && r < 0.5) { say(`할 일이 ${left}개 남았네`); smug(); }
+  else if (r < 0.05) { setMood('shy', 6000); say(pick(shyTalk)); }
   else if (r < 0.62 && (new Date().getHours() >= 23 || new Date().getHours() < 5)) { setMood('drained', 9000); say(pick(tiredTalk)); }
   else if (r < 0.72) { setMood('annoyed', 5000); say(pick(annoyedTalk)); }
   else if (r < 0.86) { setMood('cat', 10000); say(pick(catTalk)); }
@@ -116,7 +121,7 @@ function lateItems(now = new Date()) {
 }
 
 const POSES = ['cross', 'point', 'glasses', 'back', 'poke', 'limp', 'sit'];
-const MOODS = ['angry', 'happy', 'cat', 'annoyed', 'drained', 'disgust'];
+const MOODS = ['angry', 'happy', 'cat', 'annoyed', 'drained', 'disgust', 'shy', 'psycho'];
 function setPose(p) {
   POSES.forEach((x) => fairy.classList.remove(`pose-${x}`));
   fairy.classList.add(`pose-${p}`);
@@ -128,7 +133,7 @@ function setMood(m, ms) {
   clearTimeout(moodTimer);
   fairy.classList.remove(...MOODS);
   if (MOODS.includes(m)) fairy.classList.add(m); else m = null;
-  const pose = { angry: 'point', happy: 'back', cat: Math.random() < 0.7 ? 'back' : 'poke', annoyed: 'cross', drained: 'limp', disgust: 'cross' }[m];
+  const pose = { angry: 'point', happy: 'back', cat: Math.random() < 0.7 ? 'back' : 'poke', annoyed: 'cross', drained: 'limp', disgust: 'cross', shy: 'poke', psycho: 'back' }[m];
   setPose(fairy.classList.contains('researching') && !m ? 'sit' : pose || 'cross');
   if (ms) moodTimer = setTimeout(() => setMood(lateItems().length ? 'angry' : null), ms);
 }

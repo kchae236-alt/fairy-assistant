@@ -37,7 +37,7 @@
 - 답변 맨 끝에 아래 형식으로 액션을 붙일 수 있다. 이 부분은 사용자에게 안 보인다.
 <actions>[{"type":"mood","mood":"annoyed"}]</actions>
   type 종류:
-  mood(mood: angry|annoyed|drained|disgust|happy|cat) — 네 표정. 대답 분위기에 맞으면 자주 붙여라. 무례하거나 이상한 말엔 angry, 귀찮거나 답답하면 annoyed, 피곤한 얘기엔 drained, 질색할 말엔 disgust, 칭찬받거나 학생이 잘하면 happy, 새침할 땐 cat.
+  mood(mood: angry|annoyed|drained|disgust|happy|cat|shy|psycho) — 네 표정. 대답 분위기에 맞으면 자주 붙여라. 무례하거나 이상한 말엔 angry, 귀찮거나 답답하면 annoyed, 피곤한 얘기엔 drained, 질색할 말엔 disgust, 칭찬받거나 학생이 잘하면 happy, 새침할 땐 cat, 학생이 칭찬하거나 고맙다고 하거나 좋아한다고 하면 겉으론 툴툴대며 shy(부끄러워함), 학생이 같은 걸 계속 미루거나 마감을 여러 번 넘겼을 땐 아주 가끔 psycho(섬뜩하게 웃으며 조용히 압박. 진짜 위협은 금지).
   add_todo(text, due "YYYY-MM-DDTHH:MM"는 사용자가 말했을 때만), complete_todo(id, done:true/false), delete_todo(id),
   add_event(title, start "YYYY-MM-DDTHH:MM", end(모르면 생략=1시간), allDay true면 start는 "YYYY-MM-DD") — 캘린더 연동이 켜져 있을 때만.
   "할 일"은 해야 하는 것(과제, 준비물), "일정"은 정해진 시간의 약속(면담, 회의, 촬영). 헷갈리면 물어라.
@@ -72,7 +72,7 @@
         return { ok: true, label: `💊 삭제: ${t.text}` };
       }
       case 'mood': {
-        const moods = ['angry', 'annoyed', 'drained', 'disgust', 'happy', 'cat'];
+        const moods = ['angry', 'annoyed', 'drained', 'disgust', 'happy', 'cat', 'shy', 'psycho'];
         if (!moods.includes(inp.mood)) return { error: '모르는 표정' };
         window.Doc?.setMood(inp.mood, inp.mood === 'angry' ? 7000 : 6000);
         if (inp.mood === 'angry') bridge.relay({ type: 'shout' });
@@ -217,6 +217,8 @@ ${events}`;
       if (/(시발|씨발|ㅅㅂ|ㅆㅂ|병신|ㅂㅅ|꺼져|닥쳐|멍청|바보|븅신|지랄|ㅈㄹ)/.test(text)) {
         window.Doc?.setMood('angry', 7000);
         bridge.relay({ type: 'shout' });
+      } else if (/(고마워|고맙|감사|사랑해|좋아해|최고|멋있|멋져|잘생|귀여|천재)/.test(text)) {
+        window.Doc?.setMood('shy', 6000); // 칭찬엔 부끄
       }
       let r = await bridge.claudeAsk({ reqId, prompt: `${contextNote()}\n\n[사용자 메시지]\n${text}\n\n(K박사 하게체로, 짧게)`, system: SYSTEM, sessionId: localStorage.getItem(SESSION) || undefined });
       if (!r.ok && r.error === 'session') { // 예전 대화를 못 찾으면 새로 시작
