@@ -1,5 +1,5 @@
 {
-  "version": 18,
+  "version": 19,
   "minShell": 99,
   "files": [
     "claude-bridge.js",
@@ -23,7 +23,7 @@
     "src/style.css",
     "updater.js"
   ],
-  "notes": "부끄·싸이코패스 표정 추가",
-  "date": "2026-12-19",
+  "notes": "까치집 머리로 변경",
+  "date": "2026-12-20",
   "minLoader": 1
 }
