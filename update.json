@@ -1,5 +1,5 @@
 {
-  "version": 19,
+  "version": 20,
   "minShell": 99,
   "files": [
     "claude-bridge.js",
@@ -23,7 +23,7 @@
     "src/style.css",
     "updater.js"
   ],
-  "notes": "까치집 머리로 변경",
+  "notes": "머리 바꾸기 옵션 (기본 쉼표 머리, 까치집 선택)",
   "date": "2026-12-20",
   "minLoader": 1
 }

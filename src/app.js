@@ -326,7 +326,16 @@ bridge.onRelay((m) => {
 
 /* ───────── 옷 ───────── */
 let outfit = null;
-const OUTFIT_LINES = { santa: ['…이게 뭐야. 누가 입혔어', '크리스마스니까 봐준다. 사진 찍지 마', '쯧. 귀는 왜 달려 있는 건데'], coat: ['…역시 가운이 낫지', '이제야 좀 의사 같네'] };
+const OUTFIT_LINES = { santa: ['…이게 뭔가. 누가 입혔나', '크리스마스니까 봐주겠네. 사진은 찍지 말게', '쯧. 귀는 왜 달려 있는 건가'], coat: ['…역시 가운이 낫군', '이제야 좀 교수 같군'] };
+const HAIR_LINES = { kkachi: ['…밤새 연구하면 원래 이렇게 되네', '머리 손질할 시간에 논문을 한 편 더 읽지'], comma: ['흠, 단정하군. 원래 이게 내 스타일일세', '역시 정돈된 머리가 낫지'] };
+let hairNow = null;
+function applyHair(first) {
+  const v = Store.get().hair === 'kkachi' ? 'kkachi' : 'comma';
+  if (v === hairNow) return;
+  fairy.classList.toggle('h-kkachi', v === 'kkachi');
+  if (!first) { say(pick(HAIR_LINES[v]), 5000); animate('hop'); }
+  hairNow = v;
+}
 function applyOutfit(first) {
   const o = Store.get().outfit === 'santa' ? 'santa' : 'coat';
   if (o === outfit) return;
@@ -340,8 +349,8 @@ function applyOutfit(first) {
 
 (async () => {
   await Store.init();
-  applyOutfit(true);
-  Store.subscribe(() => applyOutfit(false));
+  applyOutfit(true); applyHair(true);
+  Store.subscribe(() => { applyOutfit(false); applyHair(false); });
   if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission();
   setTimeout(() => say(greeting()), 800);
   setInterval(idleTalk, 90 * 1000);

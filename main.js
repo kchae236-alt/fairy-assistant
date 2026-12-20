@@ -414,6 +414,11 @@ function openDashboard(page) {
 }
 ipcMain.on('dash:open', (_e, page) => openDashboard(page));
 
+function setHair(v) {
+  state = { ...state, hair: v };
+  writeState();
+  broadcast(null);
+}
 function setOutfit(o) {
   state = { ...state, outfit: o };
   writeState();
@@ -426,6 +431,10 @@ ipcMain.on('menu:show', () => {
     { label: '옷 갈아입기', submenu: [
       { label: '흰 가운', type: 'radio', checked: state.outfit !== 'santa', click: () => setOutfit('coat') },
       { label: '산타 바니 🎄', type: 'radio', checked: state.outfit === 'santa', click: () => setOutfit('santa') },
+    ] },
+    { label: '머리 바꾸기', submenu: [
+      { label: '쉼표 머리', type: 'radio', checked: state.hair !== 'kkachi', click: () => setHair('comma') },
+      { label: '까치집', type: 'radio', checked: state.hair === 'kkachi', click: () => setHair('kkachi') },
     ] },
     { label: '화면 돌아다니기', type: 'checkbox', checked: wanderOn(), click: () => { state.wander = !wanderOn(); writeState(); } },
     { label: '작업 중엔 아래에서 연구하기', type: 'checkbox', checked: state.research !== false, click: () => { state.research = state.research === false; writeState(); sendFly(); } },

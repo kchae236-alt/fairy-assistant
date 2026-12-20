@@ -383,3 +383,8 @@ body.brief-page { margin: 0; padding: 6px; background: transparent; display: blo
 .fairy.psycho .body { transform: rotate(9deg); transform-origin: 50% 70%; }
 .fairy.psycho { filter: drop-shadow(0 5px 6px rgba(40, 20, 60, 0.35)); }
 @keyframes fidget { 0%,100% { transform: rotate(-2deg); } 50% { transform: rotate(2deg) translateY(-1px); } }
+
+/* 머리 스타일 */
+.hair-kkachi { display: none; }
+.fairy.h-kkachi .hair-kkachi { display: inline; }
+.fairy.h-kkachi .hair-comma { display: none; }
