@@ -505,3 +505,7 @@ body.brief-page { margin: 0; padding: 6px; background: transparent; display: blo
 .fairy.o-kutv.pose-sit:not(.casting) .cast-chair { display: inline; }
 /* 컨컴 앞에선 앉은 포즈의 원래 팔은 숨기고, 어깨부터 이어진 팔만 보이게 */
 .fairy.o-kutv.pose-sit:not(.casting) .p-sit > path[d^="M38.6 91"], .fairy.o-kutv.pose-sit:not(.casting) .p-sit > path[d^="M61.4 91"] { display: none; }
+
+/* 컨컴 의자에 앉았을 땐 정면 무릎 덩어리 대신 의자 앞으로 내린 다리 */
+.fairy.o-kutv.pose-sit:not(.casting) .p-sit > path[d^="M33 131"], .fairy.o-kutv.pose-sit:not(.casting) .p-sit > path[d^="M38.6 141"],
+.fairy.o-kutv.pose-sit:not(.casting) .p-sit > ellipse, .fairy.o-kutv.pose-sit:not(.casting) .p-sit > circle { display: none; }

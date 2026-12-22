@@ -1,5 +1,5 @@
 {
-  "version": 46,
+  "version": 47,
   "minShell": 99,
   "files": [
     "claude-bridge.js",
@@ -24,7 +24,7 @@
     "src/style.css",
     "updater.js"
   ],
-  "notes": "컨컴 의자 + 팔 어깨부터 이어짐",
+  "notes": "컨컴 앉은 다리 수정",
   "date": "2026-12-22",
   "minLoader": 1
 }
