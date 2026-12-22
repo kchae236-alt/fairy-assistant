@@ -572,7 +572,8 @@ body.brief-page { margin: 0; padding: 6px; background: transparent; display: blo
 .fairy.masked #char path[d="M50.6 71 L49.4 74.6 L50.8 74.8"] { display: none; }
 
 /* 겨울옷: 아이보리 패딩 + 빨간 목도리 */
-.fairy.o-winter .ov-winter { display: inline; }
+.fairy.o-winter:not(.o-wcoat):not(.o-wknit) .ov-winter { display: inline; }
+.fairy.o-wcoat .ov-wcoat, .fairy.o-wknit .ov-wknit { display: inline; }
 .fairy.o-winter #char .pose path[fill="#ffffff"]:not(.page) { fill: #f3ecdf; }
 .fairy.o-winter #char .pose path[stroke="#fff"] { stroke: #f3ecdf; }
 .fairy.o-winter #char .desk-hands .sleeve, .fairy.o-winter #char .dj-booth .sleeve { stroke: #f3ecdf; }
@@ -585,3 +586,14 @@ body.brief-page { margin: 0; padding: 6px; background: transparent; display: blo
 .fairy.o-winter .scarf-top { display: inline; }
 .scarf-face { display: none; }
 .fairy.o-winter:not(.chewing) .scarf-face { display: inline; }
+
+/* 겨울 코트: 카멜 롱코트 (길이 원래대로) */
+.fairy.o-wcoat #char .pose path[fill="#ffffff"]:not(.page) { fill: #c49a6c; }
+.fairy.o-wcoat #char .pose path[stroke="#fff"], .fairy.o-wcoat #char .desk-hands .sleeve, .fairy.o-wcoat #char .dj-booth .sleeve { stroke: #c49a6c; }
+.fairy.o-wcoat #char .pose path[d^="M37 88 C39.5 84.5"] { clip-path: none; }
+.fairy.o-wcoat #char .leg-l path[d^="M42.5 134"] { d: path("M42.5 134 L42 151 L48.6 151 L49.2 135 Z"); fill: #3f3a40; }
+.fairy.o-wcoat #char .leg-r path[d^="M57.5 134"] { d: path("M57.5 134 L58 151 L51.4 151 L50.8 135 Z"); fill: #3f3a40; }
+/* 겨울 니트: 남색 꽈배기 니트 */
+.fairy.o-wknit #char .pose path[fill="#ffffff"]:not(.page) { fill: #3d4b6e; }
+.fairy.o-wknit #char .pose path[stroke="#fff"], .fairy.o-wknit #char .desk-hands .sleeve, .fairy.o-wknit #char .dj-booth .sleeve { stroke: #3d4b6e; }
+.fairy.o-wknit #char .leg-l path[d^="M42.5 134"], .fairy.o-wknit #char .leg-r path[d^="M57.5 134"] { fill: #b9ad97; }

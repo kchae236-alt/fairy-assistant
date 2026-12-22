@@ -1,5 +1,5 @@
 {
-  "version": 56,
+  "version": 57,
   "minShell": 99,
   "files": [
     "claude-bridge.js",
@@ -24,7 +24,7 @@
     "src/style.css",
     "updater.js"
   ],
-  "notes": "목도리로 얼굴 살짝 가림",
+  "notes": "겨울 코트 · 니트 추가",
   "date": "2026-12-22",
   "minLoader": 1
 }
