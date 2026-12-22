@@ -581,3 +581,5 @@ body.brief-page { margin: 0; padding: 6px; background: transparent; display: blo
 .fairy.o-winter #char .pose path[d^="M37 88 C39.5 84.5"] { clip-path: inset(0 0 25% 0); }
 .fairy.o-winter #char .leg-l path[d^="M42.5 134"] { d: path("M41.2 121 L42 151 L48.6 151 L49.8 121 Z"); fill: #3c4a66; }
 .fairy.o-winter #char .leg-r path[d^="M57.5 134"] { d: path("M58.8 121 L58 151 L51.4 151 L50.2 121 Z"); fill: #3c4a66; }
+.scarf-top { display: none; }
+.fairy.o-winter .scarf-top { display: inline; }
