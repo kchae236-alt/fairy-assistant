@@ -120,7 +120,7 @@ function lateItems(now = new Date()) {
   return items;
 }
 
-const POSES = ['cross', 'point', 'glasses', 'back', 'poke', 'limp', 'sit', 'tidy'];
+const POSES = ['cross', 'point', 'glasses', 'back', 'poke', 'limp', 'sit', 'tidy', 'boom'];
 const MOODS = ['angry', 'happy', 'cat', 'annoyed', 'drained', 'disgust', 'shy', 'psycho'];
 function setPose(p) {
   POSES.forEach((x) => fairy.classList.remove(`pose-${x}`));
@@ -134,7 +134,7 @@ function setMood(m, ms) {
   fairy.classList.remove(...MOODS);
   if (MOODS.includes(m)) fairy.classList.add(m); else m = null;
   const pose = { angry: 'point', happy: 'back', cat: Math.random() < 0.7 ? 'back' : 'poke', annoyed: 'cross', drained: 'limp', disgust: 'cross', shy: 'poke', psycho: 'back' }[m];
-  setPose(fairy.classList.contains('researching') && !m ? 'sit' : pose || 'cross');
+  setPose(fairy.classList.contains('researching') && !m ? 'sit' : pose || (fairy.classList.contains('boom') ? 'boom' : 'cross'));
   if (ms) moodTimer = setTimeout(() => setMood(lateItems().length ? 'angry' : null), ms);
 }
 // 말할 때 가끔 안경 척
@@ -327,6 +327,7 @@ bridge.onRelay((m) => {
 /* ───────── 옷 ───────── */
 let outfit = null;
 const OUTFIT_LINES = { santa: ['…이게 뭔가. 누가 입혔나', '크리스마스니까 봐주겠네. 사진은 찍지 말게', '쯧. 귀는 왜 달려 있는 건가'], coat: ['…역시 가운이 낫군', '이제야 좀 교수 같군'],
+  kutvb: ['KUTV 후리스일세. 촬영장은 춥거든', '검정이 제일 무난하지. 방송국 국룰일세'],
   kutv: ['KUTV 바람막이일세. 방송국 일도 내가 챙기지', '…바람이 차군. 오늘은 촬영 날인가?'], suit: ['학회 발표 날일세. 말 걸지 말게', '흠, 베이지가 어울리는 건 타고나는 걸세'] };
 const HAIR_LINES = { kkachi: ['…밤새 연구하면 원래 이렇게 되네', '머리 손질할 시간에 논문을 한 편 더 읽지'], comma: ['흠, 단정하군. 원래 이게 내 스타일일세', '역시 정돈된 머리가 낫지'] };
 let hairNow = null;
@@ -349,11 +350,25 @@ function applyHair(first) {
     moodTimer = setTimeout(() => setMood(lateItems().length ? 'angry' : null), 3000);
   }, 1700);
 }
+// KUTV 옷일 때만 붐마이크 + 이어폰
+let gearOn = false;
+function applyGear(first) {
+  const s = Store.get();
+  const on = !!s.boom && (s.outfit === 'kutv' || s.outfit === 'kutvb');
+  if (on === gearOn) return;
+  gearOn = on;
+  fairy.classList.toggle('boom', on);
+  if (MOODS.some((c) => fairy.classList.contains(c)) || fairy.classList.contains('researching')) return;
+  setPose(on ? 'boom' : 'cross');
+  if (!first && on) say(pick(['녹음 들어가네. 조용히 하게', '오디오는 내가 잡지. 자네는 할 일이나 하게', '…레벨 괜찮군']), 5000);
+}
 function applyOutfit(first) {
-  const o = ['santa', 'kutv', 'suit'].includes(Store.get().outfit) ? Store.get().outfit : 'coat';
+  const o = ['santa', 'kutv', 'kutvb', 'suit'].includes(Store.get().outfit) ? Store.get().outfit : 'coat';
+  applyGear(first);
   if (o === outfit) return;
   fairy.classList.toggle('santa', o === 'santa');
-  fairy.classList.toggle('o-kutv', o === 'kutv');
+  fairy.classList.toggle('o-kutv', o === 'kutv' || o === 'kutvb');
+  fairy.classList.toggle('o-kutvb', o === 'kutvb');
   fairy.classList.toggle('o-suit', o === 'suit');
   if (!first) { say(pick(OUTFIT_LINES[o]), 5000); animate('hop'); if (o === 'santa') setMood('cat', 5000); }
   outfit = o;

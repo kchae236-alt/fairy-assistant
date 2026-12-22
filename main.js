@@ -429,10 +429,13 @@ ipcMain.on('menu:show', () => {
   Menu.buildFromTemplate([
     { label: chartOpen() ? '진료 차트 닫기' : '진료 차트 열기', click: () => (chartOpen() ? chartWin.hide() : showChart()) },
     { label: '옷 갈아입기', submenu: [
-      { label: '흰 가운', type: 'radio', checked: !['santa', 'kutv', 'suit'].includes(state.outfit), click: () => setOutfit('coat') },
+      { label: '흰 가운', type: 'radio', checked: !['santa', 'kutv', 'kutvb', 'suit'].includes(state.outfit), click: () => setOutfit('coat') },
       { label: 'KUTV 바람막이', type: 'radio', checked: state.outfit === 'kutv', click: () => setOutfit('kutv') },
+      { label: 'KUTV 후리스 (검정)', type: 'radio', checked: state.outfit === 'kutvb', click: () => setOutfit('kutvb') },
       { label: '정장', type: 'radio', checked: state.outfit === 'suit', click: () => setOutfit('suit') },
       { label: '산타 바니 🎄', type: 'radio', checked: state.outfit === 'santa', click: () => setOutfit('santa') },
+      { type: 'separator' },
+      { label: '붐마이크 + 이어폰 (KUTV 옷)', type: 'checkbox', checked: !!state.boom, enabled: state.outfit === 'kutv' || state.outfit === 'kutvb', click: () => { state = { ...state, boom: !state.boom }; writeState(); broadcast(null); } },
     ] },
     { label: '머리 바꾸기', submenu: [
       { label: '쉼표 머리', type: 'radio', checked: state.hair !== 'kkachi', click: () => setHair('comma') },

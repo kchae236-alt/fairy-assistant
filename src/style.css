@@ -56,7 +56,7 @@ body {
 /* 포즈 */
 .pose { display: none; }
 .fairy.pose-cross .p-cross, .fairy.pose-point .p-point, .fairy.pose-glasses .p-glasses,
-.fairy.pose-back .p-back, .fairy.pose-poke .p-poke, .fairy.pose-limp .p-limp, .fairy.pose-sit .p-sit, .fairy.pose-tidy .p-tidy { display: inline; }
+.fairy.pose-back .p-back, .fairy.pose-poke .p-poke, .fairy.pose-limp .p-limp, .fairy.pose-sit .p-sit, .fairy.pose-tidy .p-tidy, .fairy.pose-boom .p-boom { display: inline; }
 
 /* 새 표정: 짜증 · 기빨림(지치고 헬쓱) · 혐오 */
 .brows.annoyed, .brows.drained, .brows.disgust, .eyes-annoyed, .eyes-drained, .eyes-disgust,
@@ -417,3 +417,11 @@ body.brief-page { margin: 0; padding: 6px; background: transparent; display: blo
 .fairy.o-suit #char .pose path[stroke="#fff"] { stroke: #cbb48e; }
 .fairy.o-suit #char .pose path[d="M50 108 V136"] { stroke: none; }
 .fairy.o-suit #char .pose path[d^="M45.5 83.8"] { fill: #fefefe; }
+
+.gear-ear, .fairy .tex { display: none; }
+.fairy.boom .gear-ear, .fairy.o-kutvb .tex { display: inline; }
+/* KUTV 검정 후리스 */
+.fairy.o-kutvb #char .pose path[fill="#ffffff"]:not(.page) { fill: #2a2a30; }
+.fairy.o-kutvb #char .pose path[stroke="#fff"] { stroke: #2a2a30; }
+.fairy.o-kutvb #char .ov-kutv path[d^="M41 86.6"], .fairy.o-kutvb #char .ov-kutv path[d^="M36.6 119.6"] { fill: #3a3a42; }
+.fairy.o-kutvb #char .ov-kutv path[d^="M50 92.6"], .fairy.o-kutvb #char .ov-kutv path[d="M41.6 84.2 L50 92.6 L58.4 84.2"] { stroke: #8d8d97; }

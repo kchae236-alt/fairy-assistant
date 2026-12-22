@@ -1,5 +1,5 @@
 {
-  "version": 25,
+  "version": 26,
   "minShell": 99,
   "files": [
     "claude-bridge.js",
@@ -23,7 +23,7 @@
     "src/style.css",
     "updater.js"
   ],
-  "notes": "바람막이 목 더 열고 흰티, 다리 이어지게",
+  "notes": "KUTV 검정 후리스, 붐마이크+이어폰 옵션, 로고 흰색",
   "date": "2026-12-22",
   "minLoader": 1
 }
