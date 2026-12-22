@@ -1,5 +1,5 @@
 {
-  "version": 21,
+  "version": 22,
   "minShell": 99,
   "files": [
     "claude-bridge.js",
@@ -23,7 +23,7 @@
     "src/style.css",
     "updater.js"
   ],
-  "notes": "머리 정리 모션, KUTV 맨투맨·정장 옷 추가",
+  "notes": "KUTV 검정 후리스, 베이지 더블 정장으로 교체",
   "date": "2026-12-22",
   "minLoader": 1
 }
