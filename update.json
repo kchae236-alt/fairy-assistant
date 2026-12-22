@@ -1,5 +1,5 @@
 {
-  "version": 37,
+  "version": 38,
   "minShell": 99,
   "files": [
     "claude-bridge.js",
@@ -23,7 +23,7 @@
     "src/style.css",
     "updater.js"
   ],
-  "notes": "메뉴 정리, 메뉴 열면 박사 멈춤",
+  "notes": "우클릭할 때 박사가 커서 따라오던 문제 수정",
   "date": "2026-12-22",
   "minLoader": 1
 }

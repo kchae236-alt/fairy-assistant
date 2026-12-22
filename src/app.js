@@ -240,7 +240,7 @@ fairy.addEventListener('mouseenter', () => bridge.flyHold(true));
 fairy.addEventListener('mouseleave', () => { if (!pressing) bridge.flyHold(false); });
 
 fairy.addEventListener('pointerdown', (e) => {
-  if (e.button !== 0) return;
+  if (e.button !== 0 || e.ctrlKey) return; // 우클릭(·ctrl+클릭)은 드래그 아님
   fairy.setPointerCapture(e.pointerId);
   pressing = true;
   fairy.classList.add('dragging');

@@ -487,7 +487,9 @@ ipcMain.on('menu:show', () => {
     { type: 'separator' },
     { label: 'K박사 퇴근시키기 (종료)', click: () => app.quit() },
   ]);
-  // 메뉴가 떠 있는 동안엔 박사가 제자리에 멈춤
+  // 메뉴가 떠 있는 동안엔 박사가 제자리에 멈춤 (혹시 시작된 드래그도 끊기)
+  if (drag) { clearInterval(drag.timer); drag = null; }
+  fly.dragging = false;
   fly.menu = true;
   sendFly();
   menu.popup({ window: fairyWin, callback: () => { fly.menu = false; } });
