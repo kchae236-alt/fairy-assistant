@@ -430,6 +430,7 @@ ipcMain.on('menu:show', () => {
     { label: chartOpen() ? '진료 차트 닫기' : '진료 차트 열기', click: () => (chartOpen() ? chartWin.hide() : showChart()) },
     { label: '귤 주기 🍊', click: () => { if (fairyWin && !fairyWin.isDestroyed()) fairyWin.webContents.send('gyul:feed', 'gyul'); } },
     { label: '햄버거 주기 🍔', click: () => { if (fairyWin && !fairyWin.isDestroyed()) fairyWin.webContents.send('gyul:feed', 'burger'); } },
+    { label: '커피 주기 ☕', click: () => { if (fairyWin && !fairyWin.isDestroyed()) fairyWin.webContents.send('gyul:feed', 'coffee'); } },
     { label: '옷 갈아입기', submenu: [
       { label: '흰 가운', type: 'radio', checked: !['santa', 'kutv', 'kutvb', 'suit'].includes(state.outfit), click: () => setOutfit('coat') },
       { label: 'KUTV 바람막이', type: 'radio', checked: state.outfit === 'kutv', click: () => setOutfit('kutv') },

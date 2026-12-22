@@ -439,3 +439,6 @@ body.brief-page { margin: 0; padding: 6px; background: transparent; display: blo
 @keyframes nyam { 0% { opacity: 0; transform: translateY(4px) scale(.7); } 40% { opacity: 1; } 100% { opacity: 0; transform: translateY(-10px) scale(1.1); } }
 .fairy.chewing .body { animation: chew 0.3s ease-in-out infinite; }
 @keyframes chew { 0%,100% { transform: translateY(0); } 50% { transform: translateY(1.5px) scaleY(0.985); } }
+#coffee.b1 { opacity: 1; transform: rotate(-28deg) translate(2px,-2px); }
+#coffee.b2 { opacity: 1; transform: rotate(-38deg) translate(3px,-3px); }
+#coffee.b3 { opacity: 0; transform: rotate(0) translateY(6px); transition: transform .25s, opacity .25s; }

@@ -385,15 +385,21 @@ const BURGER_LINES = [
   ['또 햄버거인가? 자네 나를 살찌워서 뭘 하려는 건가', '…가운 단추가 안 잠기겠군', '패스트푸드도 적당히 하게. 나 말고 자네 말일세'],
   ['그만! 이러다 내가 패티가 되겠네', '…배불러서 연구를 못 하겠군. 자네 책임일세'],
 ];
+const COFFEE_LINES = [
+  ['…아메리카노군. 연구자의 혈액이지 ☕', '흠, 샷 추가인가? 자네 센스가 늘었군', '고, 고맙다는 건 아니네. 카페인이 필요했을 뿐이지', '커피 한 잔이면 논문 세 편일세'],
+  ['또 커피인가? …심장이 좀 빨리 뛰는군', '자네도 마셨나? 같이 밤새는 건가', '카페인은 마감의 친구지. 자네 마감 말일세'],
+  ['눈이… 아주 맑군. 아주. 후후…', '잠이 안 오네. 자네 과제 검사나 해 주지. 전부.'],
+];
 let eating = false;
 function feedGyul(kind) {
-  if (kind === 'burger') return feedFood('burger');
+  if (kind === 'burger' || kind === 'coffee') return feedFood(kind);
   return feedFood('gyul');
 }
 function feedFood(kind) {
   if (eating) return;
   eating = true;
   const g = document.getElementById(kind), ny = document.getElementById('nyam');
+  ny.textContent = kind === 'coffee' ? '후룩' : '냠';
   const today = new Date().toDateString();
   let cnt = { d: today, n: 0 };
   try { const c = JSON.parse(localStorage.getItem(kind) || '{}'); if (c.d === today) cnt = c; } catch {}
@@ -408,8 +414,8 @@ function feedFood(kind) {
     fairy.classList.remove('chewing');
     g.className = 'gyul';
     const lv = cnt.n >= 6 ? 2 : cnt.n >= 3 ? 1 : 0;
-    setMood(lv === 2 ? 'annoyed' : 'cat', 5000);
-    say(kind === 'burger' ? pick(BURGER_LINES[lv]) : pick(GYUL_LINES[lv]) + (lv === 0 ? ' 🍊' : ''), 5000);
+    setMood(lv === 2 ? (kind === 'coffee' ? 'psycho' : 'annoyed') : 'cat', 5000);
+    say(kind === 'coffee' ? pick(COFFEE_LINES[lv]) : kind === 'burger' ? pick(BURGER_LINES[lv]) : pick(GYUL_LINES[lv]) + (lv === 0 ? ' 🍊' : ''), 5000);
     eating = false;
   }, 2200);
 }
