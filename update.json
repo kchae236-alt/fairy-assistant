@@ -1,5 +1,5 @@
 {
-  "version": 36,
+  "version": 37,
   "minShell": 99,
   "files": [
     "claude-bridge.js",
@@ -23,7 +23,7 @@
     "src/style.css",
     "updater.js"
   ],
-  "notes": "붐대 적당히, 커피 주기",
+  "notes": "메뉴 정리, 메뉴 열면 박사 멈춤",
   "date": "2026-12-22",
   "minLoader": 1
 }

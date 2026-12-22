@@ -301,7 +301,7 @@ function sendFly(extra = {}) {
 const researching = () => working && !fly.urgent && !fly.besideChart && !expanded && state.research !== false;
 
 function flyTick() {
-  if (!fairyWin || fairyWin.isDestroyed() || expanded || fly.dragging) return;
+  if (!fairyWin || fairyWin.isDestroyed() || expanded || fly.dragging || fly.menu) return;
   // 작업 중: 화면 오른쪽 아래로 가서 앉아서 연구
   if (researching() && !fly.target) {
     const wa = workArea();
@@ -426,27 +426,8 @@ function setOutfit(o) {
 }
 ipcMain.on('menu:show', () => {
   const login = app.getLoginItemSettings().openAtLogin;
-  Menu.buildFromTemplate([
-    { label: chartOpen() ? '진료 차트 닫기' : '진료 차트 열기', click: () => (chartOpen() ? chartWin.hide() : showChart()) },
-    { label: '귤 주기 🍊', click: () => { if (fairyWin && !fairyWin.isDestroyed()) fairyWin.webContents.send('gyul:feed', 'gyul'); } },
-    { label: '햄버거 주기 🍔', click: () => { if (fairyWin && !fairyWin.isDestroyed()) fairyWin.webContents.send('gyul:feed', 'burger'); } },
-    { label: '커피 주기 ☕', click: () => { if (fairyWin && !fairyWin.isDestroyed()) fairyWin.webContents.send('gyul:feed', 'coffee'); } },
-    { label: '옷 갈아입기', submenu: [
-      { label: '흰 가운', type: 'radio', checked: !['santa', 'kutv', 'kutvb', 'suit'].includes(state.outfit), click: () => setOutfit('coat') },
-      { label: 'KUTV 바람막이', type: 'radio', checked: state.outfit === 'kutv', click: () => setOutfit('kutv') },
-      { label: 'KUTV 후리스 (검정)', type: 'radio', checked: state.outfit === 'kutvb', click: () => setOutfit('kutvb') },
-      { label: '정장', type: 'radio', checked: state.outfit === 'suit', click: () => setOutfit('suit') },
-      { label: '산타 바니 🎄', type: 'radio', checked: state.outfit === 'santa', click: () => setOutfit('santa') },
-      { type: 'separator' },
-      { label: '붐마이크 + 인터컴 (KUTV 옷)', type: 'checkbox', checked: !!state.boom, enabled: state.outfit === 'kutv' || state.outfit === 'kutvb', click: () => { state = { ...state, boom: !state.boom }; writeState(); broadcast(null); } },
-    ] },
-    { label: '머리 바꾸기', submenu: [
-      { label: '쉼표 머리', type: 'radio', checked: state.hair !== 'kkachi', click: () => setHair('comma') },
-      { label: '까치집', type: 'radio', checked: state.hair === 'kkachi', click: () => setHair('kkachi') },
-    ] },
-    { label: '화면 돌아다니기', type: 'checkbox', checked: wanderOn(), click: () => { state.wander = !wanderOn(); writeState(); } },
-    { label: '작업 중엔 아래에서 연구하기', type: 'checkbox', checked: state.research !== false, click: () => { state.research = state.research === false; writeState(); sendFly(); } },
-    { type: 'separator' },
+  const feed = (k) => { if (fairyWin && !fairyWin.isDestroyed()) fairyWin.webContents.send('gyul:feed', k); };
+  const integ = [
     notion.status().connected
       ? { label: '노션', submenu: [
           { label: `"${notion.status().dbTitle}" 연결됨`, enabled: false },
@@ -469,13 +450,47 @@ ipcMain.on('menu:show', () => {
         ] }
       : { label: '에브리타임 연결하기…', click: () => showChart('link') },
     { label: '캘린더 연동', type: 'checkbox', checked: cal.on, click: () => { cal.on = !cal.on; fs.writeFileSync(calFile(), JSON.stringify({ on: cal.on })); if (cal.on) refreshCalendar(); else { cal.events = []; pushStatus(); } } },
+  ];
+  const menu = Menu.buildFromTemplate([
+    { label: chartOpen() ? '진료 차트 닫기' : '진료 차트 열기', click: () => (chartOpen() ? chartWin.hide() : showChart()) },
     { type: 'separator' },
-    { label: '컴퓨터 켤 때 같이 실행', type: 'checkbox', checked: login, click: () => app.setLoginItemSettings({ openAtLogin: !login }) },
+    { label: '간식 주기', submenu: [
+      { label: '귤 🍊', click: () => feed('gyul') },
+      { label: '햄버거 🍔', click: () => feed('burger') },
+      { label: '커피 ☕', click: () => feed('coffee') },
+    ] },
+    { label: '꾸미기', submenu: [
+      { label: '옷 갈아입기', submenu: [
+        { label: '흰 가운', type: 'radio', checked: !['santa', 'kutv', 'kutvb', 'suit'].includes(state.outfit), click: () => setOutfit('coat') },
+        { label: 'KUTV 바람막이', type: 'radio', checked: state.outfit === 'kutv', click: () => setOutfit('kutv') },
+        { label: 'KUTV 후리스 (검정)', type: 'radio', checked: state.outfit === 'kutvb', click: () => setOutfit('kutvb') },
+        { label: '정장', type: 'radio', checked: state.outfit === 'suit', click: () => setOutfit('suit') },
+        { label: '산타 바니 🎄', type: 'radio', checked: state.outfit === 'santa', click: () => setOutfit('santa') },
+      ] },
+      { label: '머리 바꾸기', submenu: [
+        { label: '쉼표 머리', type: 'radio', checked: state.hair !== 'kkachi', click: () => setHair('comma') },
+        { label: '까치집', type: 'radio', checked: state.hair === 'kkachi', click: () => setHair('kkachi') },
+      ] },
+      { type: 'separator' },
+      { label: '붐마이크 + 인터컴 (KUTV 옷)', type: 'checkbox', checked: !!state.boom, enabled: state.outfit === 'kutv' || state.outfit === 'kutvb', click: () => { state = { ...state, boom: !state.boom }; writeState(); broadcast(null); } },
+    ] },
+    { label: '움직임', submenu: [
+      { label: '화면 돌아다니기', type: 'checkbox', checked: wanderOn(), click: () => { state.wander = !wanderOn(); writeState(); } },
+      { label: '작업 중엔 아래에서 연구하기', type: 'checkbox', checked: state.research !== false, click: () => { state.research = state.research === false; writeState(); sendFly(); } },
+    ] },
+    { label: '연동', submenu: integ },
+    { label: '설정', submenu: [
+      { label: '컴퓨터 켤 때 같이 실행', type: 'checkbox', checked: login, click: () => app.setLoginItemSettings({ openAtLogin: !login }) },
+      { label: '백업 폴더 열기', click: () => require('electron').shell.openPath(path.join(userDir(), 'backups')) },
+    ] },
     { label: `업데이트 확인 (v${updater.version()})`, click: () => checkUpdate(true) },
-    { label: '백업 폴더 열기', click: () => require('electron').shell.openPath(path.join(userDir(), 'backups')) },
     { type: 'separator' },
     { label: 'K박사 퇴근시키기 (종료)', click: () => app.quit() },
-  ]).popup({ window: fairyWin });
+  ]);
+  // 메뉴가 떠 있는 동안엔 박사가 제자리에 멈춤
+  fly.menu = true;
+  sendFly();
+  menu.popup({ window: fairyWin, callback: () => { fly.menu = false; } });
 });
 
 /* ───────── Claude Code로 상담 ───────── */
