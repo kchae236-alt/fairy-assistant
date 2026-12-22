@@ -1,5 +1,5 @@
 {
-  "version": 22,
+  "version": 23,
   "minShell": 99,
   "files": [
     "claude-bridge.js",
@@ -23,7 +23,7 @@
     "src/style.css",
     "updater.js"
   ],
-  "notes": "KUTV 검정 후리스, 베이지 더블 정장으로 교체",
+  "notes": "KUTV 옷을 빛바랜 핑크 바람막이로",
   "date": "2026-12-22",
   "minLoader": 1
 }

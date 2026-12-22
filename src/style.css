@@ -404,11 +404,11 @@ body.brief-page { margin: 0; padding: 6px; background: transparent; display: blo
 /* 추가 옷: 흰 가운 몸 색 바꾸기 + 옷별 무늬 */
 .outfit-over > g { display: none; }
 .fairy.o-kutv .ov-kutv { display: inline; }
-.fairy.o-kutv #char .pose path[fill="#ffffff"]:not(.page) { fill: #2a2a30; }
-.fairy.o-kutv #char .pose path[stroke="#fff"] { stroke: #2a2a30; }
+.fairy.o-kutv #char .pose path[fill="#ffffff"]:not(.page) { fill: #d6a5b0; }
+.fairy.o-kutv #char .pose path[stroke="#fff"] { stroke: #d6a5b0; }
 .fairy.o-kutv #char .pose path[d="M50 108 V136"] { stroke: none; }
-.fairy.o-kutv #char .pose path[d^="M44 83.6 L42.4"] { fill: #2a2a30; }
-.fairy.o-kutv #char .pose path[d^="M45.5 83.8"] { fill: #2a2a30; }
+.fairy.o-kutv #char .pose path[d^="M44 83.6 L42.4"] { fill: #d6a5b0; }
+.fairy.o-kutv #char .pose path[d^="M45.5 83.8"] { fill: #d6a5b0; }
 .fairy.o-suit .ov-suit { display: inline; }
 .fairy.o-suit #char .pose path[fill="#ffffff"]:not(.page) { fill: #cbb48e; }
 .fairy.o-suit #char .pose path[stroke="#fff"] { stroke: #cbb48e; }
