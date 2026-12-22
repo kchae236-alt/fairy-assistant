@@ -529,3 +529,28 @@ body.brief-page { margin: 0; padding: 6px; background: transparent; display: blo
 .fairy.o-gesa:not(.flying):not(.walking):not(.casting):not(.chewing) #char { animation: gesaNod 0.47s ease-in-out infinite; transform-origin: 50% 90%; }
 @keyframes gesaNod { 0%, 100% { transform: translateY(0); } 30% { transform: translateY(1.6px); } }
 .fairy-zone:has(.fairy.o-gesa) .bubble { background: #0d0d10; color: #e8e8ee; border-color: #000; letter-spacing: .5px; }
+
+/* 게사펠슈타인 모드 + 작업 중 → DJ 부스 */
+.dj-booth { display: none; }
+.fairy.o-gesa.pose-sit:not(.casting) .dj-booth { display: inline; }
+.fairy.o-gesa.pose-sit:not(.casting) .desk, .fairy.o-gesa.pose-sit:not(.casting) .book,
+.fairy.o-gesa.pose-sit:not(.casting) .p-sit > path, .fairy.o-gesa.pose-sit:not(.casting) .p-sit > ellipse,
+.fairy.o-gesa.pose-sit:not(.casting) .p-sit > circle { display: none; }
+.fairy.o-gesa.pose-sit:not(.casting) .p-sit > path[d^="M37 88"], .fairy.o-gesa.pose-sit:not(.casting) .p-sit > path[d^="M44 83.6"],
+.fairy.o-gesa.pose-sit:not(.casting) .p-sit > path[d^="M45.5 83.8"] { display: inline; }
+.dj-booth .platter { transform-box: view-box; animation: spin 1.88s linear infinite; }
+@keyframes spin { to { transform: scaleY(1) rotate(0); } }
+.dj-booth .platter circle { animation: platterDot 0.94s linear infinite; transform-box: view-box; }
+@keyframes platterDot { 0% { transform: translate(0,0); } 25% { transform: translate(-2.4px,-1px); } 50% { transform: translate(-4.8px,0); } 75% { transform: translate(-2.4px,1px); } 100% { transform: translate(0,0); } }
+.dj-booth .led { animation: led 0.47s steps(2) infinite; }
+@keyframes led { 50% { opacity: .2; } }
+.dj-booth .beam { animation: beam 1.88s ease-in-out infinite alternate; transform-box: view-box; }
+.dj-booth .b1 { transform-origin: 8px 172px; } .dj-booth .b2 { transform-origin: 92px 172px; animation-delay: -.94s; }
+@keyframes beam { from { transform: rotate(-8deg); opacity: .04; } to { transform: rotate(8deg); opacity: .12; } }
+.dj-l { animation: scratch 0.47s ease-in-out infinite alternate; }
+@keyframes scratch { from { transform: translateX(-1.6px); } to { transform: translateX(1.6px); } }
+.dj-r { animation: djR 1.88s ease-in-out infinite; }
+@keyframes djR { 0%, 40% { transform: translate(0,0); } 50%, 90% { transform: translate(-3px,-0.4px); } }
+.dj-booth .xfader { animation: xf 1.88s ease-in-out infinite; }
+@keyframes xf { 0%, 40% { transform: translateX(0); } 50%, 90% { transform: translateX(-3px); } }
+.fairy #char text.djlogo, .fairy #char-santa text.djlogo { fill: #ececf2 !important; }

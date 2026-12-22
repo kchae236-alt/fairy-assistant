@@ -1,5 +1,5 @@
 {
-  "version": 51,
+  "version": 52,
   "minShell": 99,
   "files": [
     "claude-bridge.js",
@@ -24,7 +24,7 @@
     "src/style.css",
     "updater.js"
   ],
-  "notes": "게사펠슈타인 모드",
+  "notes": "게사 모드 DJ 부스",
   "date": "2026-12-22",
   "minLoader": 1
 }

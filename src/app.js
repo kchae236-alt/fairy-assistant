@@ -295,6 +295,7 @@ bridge.onFly(({ flying, walking, dir, researching }) => {
     if (researching) {
       setMood(null);
       const kutv = fairy.classList.contains('o-kutv');
+      if (fairy.classList.contains('o-gesa')) { say(pick(['…디제잉 중일세. 자네는 과제를 하게.', '이 비트가 끝나기 전에 끝내게.', '쿵. 쿵. …집중.']), 4000); return; }
       say(pick(kutv ? ['컨컴 지키고 있겠네. 자네는 할 일 하게', '…조용히 하게, 송출 중일세', 'PGM 이상 없음. 자네 과제는 이상 있고'] : ['연구 좀 하고 있겠네. 자네는 할 일 하게', '…조용히 하게, 연구 중일세']), 4000);
     }
     else setMood(lateItems().length ? 'angry' : null);
