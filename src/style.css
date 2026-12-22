@@ -570,3 +570,14 @@ body.brief-page { margin: 0; padding: 6px; background: transparent; display: blo
   12% { filter: drop-shadow(0 0 4px rgba(0,0,0,.6)); } 50% { filter: drop-shadow(0 0 10px rgba(255,255,255,.95)) drop-shadow(0 0 22px rgba(190,180,255,.6)); }
   62%, 100% { filter: drop-shadow(0 0 4px rgba(0,0,0,.6)); } }
 .fairy.masked #char path[d="M50.6 71 L49.4 74.6 L50.8 74.8"] { display: none; }
+
+/* 겨울옷: 아이보리 패딩 + 빨간 목도리 */
+.fairy.o-winter .ov-winter { display: inline; }
+.fairy.o-winter #char .pose path[fill="#ffffff"]:not(.page) { fill: #f3ecdf; }
+.fairy.o-winter #char .pose path[stroke="#fff"] { stroke: #f3ecdf; }
+.fairy.o-winter #char .desk-hands .sleeve, .fairy.o-winter #char .dj-booth .sleeve { stroke: #f3ecdf; }
+.fairy.o-winter #char .pose path[d="M50 108 V136"] { stroke: none; }
+.fairy.o-winter #char .pose path[d^="M44 83.6 L42.4"], .fairy.o-winter #char .pose path[d^="M45.5 83.8"] { display: none; }
+.fairy.o-winter #char .pose path[d^="M37 88 C39.5 84.5"] { clip-path: inset(0 0 25% 0); }
+.fairy.o-winter #char .leg-l path[d^="M42.5 134"] { d: path("M41.2 121 L42 151 L48.6 151 L49.8 121 Z"); fill: #3c4a66; }
+.fairy.o-winter #char .leg-r path[d^="M57.5 134"] { d: path("M58.8 121 L58 151 L51.4 151 L50.2 121 Z"); fill: #3c4a66; }
