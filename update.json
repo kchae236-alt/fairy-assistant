@@ -1,5 +1,5 @@
 {
-  "version": 30,
+  "version": 31,
   "minShell": 99,
   "files": [
     "claude-bridge.js",
@@ -23,7 +23,7 @@
     "src/style.css",
     "updater.js"
   ],
-  "notes": "붐마이크 사진처럼, 헤드폰, 귤 주기",
+  "notes": "붐마이크를 사선 + 제플린 마이크로",
   "date": "2026-12-22",
   "minLoader": 1
 }
