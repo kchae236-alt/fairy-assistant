@@ -1,5 +1,5 @@
 {
-  "version": 32,
+  "version": 33,
   "minShell": 99,
   "files": [
     "claude-bridge.js",
@@ -23,7 +23,7 @@
     "src/style.css",
     "updater.js"
   ],
-  "notes": "붐마이크 머리 위로, 인터컴 헤드셋",
+  "notes": "마이크 세우고 팔 줄이고 헤드셋 밀착",
   "date": "2026-12-22",
   "minLoader": 1
 }
