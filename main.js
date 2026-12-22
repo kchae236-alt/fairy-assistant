@@ -624,6 +624,8 @@ async function checkUpdate(manual = false) {
 }
 
 app.whenReady().then(async () => {
+  // Dock 아이콘: K박사 안경 반짝 (자동 업데이트로 바뀜)
+  try { if (app.dock) app.dock.setIcon(path.join(__dirname, 'src', 'icon.png')); } catch {}
   state = readState();
   try { dailyBackup(); } catch (err) { console.error('backup failed', err); }
   // 켤 때 최대 4초 동안 업데이트 확인 후 창 띄우기 (인터넷 없으면 그냥 켜짐)
