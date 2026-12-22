@@ -361,6 +361,11 @@ function applyHair(first) {
 let gearOn = false;
 function applyGear(first) {
   const s = Store.get();
+  const masked = !!s.mask && s.outfit === 'gesa';
+  if (masked !== fairy.classList.contains('masked')) {
+    fairy.classList.toggle('masked', masked);
+    if (!first && masked) say(pick(['…', '얼굴은 필요 없네. 결과만 보여 주게.', '빛을 끄게. 내 눈이 비추겠네.']), 5000);
+  }
   const on = !!s.boom && (s.outfit === 'kutv' || s.outfit === 'kutvb');
   if (on === gearOn) return;
   gearOn = on;

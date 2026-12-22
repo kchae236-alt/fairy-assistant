@@ -1,5 +1,5 @@
 {
-  "version": 52,
+  "version": 53,
   "minShell": 99,
   "files": [
     "claude-bridge.js",
@@ -24,7 +24,7 @@
     "src/style.css",
     "updater.js"
   ],
-  "notes": "게사 모드 DJ 부스",
+  "notes": "게사 마스크 + 눈빛 + 스트로브",
   "date": "2026-12-22",
   "minLoader": 1
 }

@@ -554,3 +554,19 @@ body.brief-page { margin: 0; padding: 6px; background: transparent; display: blo
 .dj-booth .xfader { animation: xf 1.88s ease-in-out infinite; }
 @keyframes xf { 0%, 40% { transform: translateX(0); } 50%, 90% { transform: translateX(-3px); } }
 .fairy #char text.djlogo, .fairy #char-santa text.djlogo { fill: #ececf2 !important; }
+
+/* 게사 마스크: 얼굴 가리고 눈에서 빛, 번쩍번쩍 스트로브 */
+.gesa-mask { display: none; }
+.fairy.masked .gesa-mask { display: inline; }
+.fairy.masked #char [class^="eyes"], .fairy.masked #char [class*=" eyes"], .fairy.masked #char .brows, .fairy.masked #char .mouth,
+.fairy.masked #char .glasses, .fairy.masked #char .shine, .fairy.masked #char ellipse[fill="#ffb0bd"], .fairy.masked #char .marks,
+.fairy.masked #char .glare, .fairy.masked #char .rage, .fairy.masked #char .pale, .fairy.masked #char [class^="shade"] { display: none !important; }
+.gesa-mask .gm-eyes { animation: gmEyes 0.47s steps(1) infinite; }
+@keyframes gmEyes { 0% { opacity: 1; } 12% { opacity: .55; } 24% { opacity: 1; } }
+.gesa-mask .gm-beams { animation: gmBeam 0.47s ease-out infinite; }
+@keyframes gmBeam { 0% { opacity: .95; } 18% { opacity: .2; } 30% { opacity: .8; } 100% { opacity: .25; } }
+.fairy.masked .body { animation: strobe 0.94s steps(1) infinite; }
+@keyframes strobe { 0% { filter: drop-shadow(0 0 10px rgba(255,255,255,.95)) drop-shadow(0 0 22px rgba(255,255,255,.6)); }
+  12% { filter: drop-shadow(0 0 4px rgba(0,0,0,.6)); } 50% { filter: drop-shadow(0 0 10px rgba(255,255,255,.95)) drop-shadow(0 0 22px rgba(190,180,255,.6)); }
+  62%, 100% { filter: drop-shadow(0 0 4px rgba(0,0,0,.6)); } }
+.fairy.masked #char path[d="M50.6 71 L49.4 74.6 L50.8 74.8"] { display: none; }

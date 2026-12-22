@@ -474,6 +474,7 @@ ipcMain.on('menu:show', () => {
         { label: '까치집', type: 'radio', checked: state.hair === 'kkachi', click: () => setHair('kkachi') },
       ] },
       { type: 'separator' },
+      { label: '마스크 (게사펠슈타인 모드)', type: 'checkbox', checked: !!state.mask, enabled: state.outfit === 'gesa', click: () => { state = { ...state, mask: !state.mask }; writeState(); broadcast(null); } },
       { label: '붐마이크 + 인터컴 (KUTV 옷)', type: 'checkbox', checked: !!state.boom, enabled: state.outfit === 'kutv' || state.outfit === 'kutvb', click: () => { state = { ...state, boom: !state.boom }; writeState(); broadcast(null); } },
     ] },
     { label: '움직임', submenu: [
