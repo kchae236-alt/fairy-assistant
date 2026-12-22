@@ -1,5 +1,5 @@
 {
-  "version": 49,
+  "version": 50,
   "minShell": 99,
   "files": [
     "claude-bridge.js",
@@ -24,7 +24,7 @@
     "src/style.css",
     "updater.js"
   ],
-  "notes": "컨컴 팔 굵게, 모니터 크게",
+  "notes": "컨컴 앞에서도 헤드셋",
   "date": "2026-12-22",
   "minLoader": 1
 }

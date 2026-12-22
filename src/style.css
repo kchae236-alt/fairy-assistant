@@ -419,7 +419,7 @@ body.brief-page { margin: 0; padding: 6px; background: transparent; display: blo
 .fairy.o-suit #char .pose path[d^="M45.5 83.8"] { fill: #fefefe; }
 
 .gear-ear, .fairy .tex { display: none; }
-.fairy.boom .gear-ear, .fairy.casting .gear-ear, .fairy.o-kutvb .tex { display: inline; }
+.fairy.boom .gear-ear, .fairy.casting .gear-ear, .fairy.o-kutv.pose-sit .gear-ear, .fairy.o-kutvb .tex { display: inline; }
 /* KUTV 검정 후리스 */
 .fairy.o-kutvb #char .pose path[fill="#ffffff"]:not(.page) { fill: #2a2a30; }
 .fairy.o-kutvb #char .pose path[stroke="#fff"] { stroke: #2a2a30; }
