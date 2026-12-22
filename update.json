@@ -1,5 +1,5 @@
 {
-  "version": 26,
+  "version": 27,
   "minShell": 99,
   "files": [
     "claude-bridge.js",
@@ -23,7 +23,7 @@
     "src/style.css",
     "updater.js"
   ],
-  "notes": "KUTV 검정 후리스, 붐마이크+이어폰 옵션, 로고 흰색",
+  "notes": "붐마이크 크게",
   "date": "2026-12-22",
   "minLoader": 1
 }
