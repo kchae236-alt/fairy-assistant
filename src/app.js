@@ -380,16 +380,25 @@ const GYUL_LINES = [
   ['자네, 나를 귤로 매수하려는 건가?', '손이 노래지겠군… 그래도 하나만 더 주게', '귤로는 마감이 안 미뤄지네. 알지?'],
   ['그만! 내가 귤인지 귤이 나인지 모르겠네', '…배부르네. 이제 과제나 하게'],
 ];
+const BURGER_LINES = [
+  ['햄버거라… 연구자의 완전식품이지. 고맙…지는 않네', '흠, 패티가 두툼하군. 합격일세 🍔', '야식은 몸에 안 좋지만… 이건 연구 에너지일세', '콜라는 없나? …아니, 됐네'],
+  ['또 햄버거인가? 자네 나를 살찌워서 뭘 하려는 건가', '…가운 단추가 안 잠기겠군', '패스트푸드도 적당히 하게. 나 말고 자네 말일세'],
+  ['그만! 이러다 내가 패티가 되겠네', '…배불러서 연구를 못 하겠군. 자네 책임일세'],
+];
 let eating = false;
-function feedGyul() {
+function feedGyul(kind) {
+  if (kind === 'burger') return feedFood('burger');
+  return feedFood('gyul');
+}
+function feedFood(kind) {
   if (eating) return;
   eating = true;
-  const g = document.getElementById('gyul'), ny = document.getElementById('nyam');
+  const g = document.getElementById(kind), ny = document.getElementById('nyam');
   const today = new Date().toDateString();
   let cnt = { d: today, n: 0 };
-  try { const c = JSON.parse(localStorage.getItem('gyul') || '{}'); if (c.d === today) cnt = c; } catch {}
+  try { const c = JSON.parse(localStorage.getItem(kind) || '{}'); if (c.d === today) cnt = c; } catch {}
   cnt.n += 1;
-  localStorage.setItem('gyul', JSON.stringify(cnt));
+  localStorage.setItem(kind, JSON.stringify(cnt));
   clearTimeout(moodTimer);
   g.className = 'gyul drop';
   const bite = (cls, t) => setTimeout(() => { g.className = 'gyul ' + cls; ny.classList.remove('pop'); void ny.offsetWidth; ny.classList.add('pop'); }, t);
@@ -400,11 +409,11 @@ function feedGyul() {
     g.className = 'gyul';
     const lv = cnt.n >= 6 ? 2 : cnt.n >= 3 ? 1 : 0;
     setMood(lv === 2 ? 'annoyed' : 'cat', 5000);
-    say(pick(GYUL_LINES[lv]) + (lv === 0 ? ' 🍊' : ''), 5000);
+    say(kind === 'burger' ? pick(BURGER_LINES[lv]) : pick(GYUL_LINES[lv]) + (lv === 0 ? ' 🍊' : ''), 5000);
     eating = false;
   }, 2200);
 }
-if (bridge.onGyul) bridge.onGyul(feedGyul);
+if (bridge.onGyul) bridge.onGyul((k) => feedGyul(k));
 
 /* ───────── 시작 ───────── */
 

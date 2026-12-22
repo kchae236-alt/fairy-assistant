@@ -1,5 +1,5 @@
 {
-  "version": 34,
+  "version": 35,
   "minShell": 99,
   "files": [
     "claude-bridge.js",
@@ -23,7 +23,7 @@
     "src/style.css",
     "updater.js"
   ],
-  "notes": "팔 짧게(3등신), 인터컴 머리 굴곡 따라",
+  "notes": "붐대 길게, 햄버거 주기",
   "date": "2026-12-22",
   "minLoader": 1
 }
