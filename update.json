@@ -1,5 +1,5 @@
 {
-  "version": 45,
+  "version": 46,
   "minShell": 99,
   "files": [
     "claude-bridge.js",
@@ -24,7 +24,7 @@
     "src/style.css",
     "updater.js"
   ],
-  "notes": "컨컴 만지는 손 모션",
+  "notes": "컨컴 의자 + 팔 어깨부터 이어짐",
   "date": "2026-12-22",
   "minLoader": 1
 }

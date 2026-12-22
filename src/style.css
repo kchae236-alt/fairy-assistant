@@ -500,3 +500,8 @@ body.brief-page { margin: 0; padding: 6px; background: transparent; display: blo
   40% { transform: translate(4.6px,0); } 50% { transform: translate(4.6px,1.2px); } 60% { transform: translate(4.6px,0); }
   75% { transform: translate(4.6px,4.2px); } 82% { transform: translate(4.6px,5.4px); } 90%, 100% { transform: translate(0,0); } }
 .fairy.o-kutv.pose-sit:not(.casting) .cast-desk .sw-lit { animation-duration: 2.6s; }
+
+.cast-chair { display: none; }
+.fairy.o-kutv.pose-sit:not(.casting) .cast-chair { display: inline; }
+/* 컨컴 앞에선 앉은 포즈의 원래 팔은 숨기고, 어깨부터 이어진 팔만 보이게 */
+.fairy.o-kutv.pose-sit:not(.casting) .p-sit > path[d^="M38.6 91"], .fairy.o-kutv.pose-sit:not(.casting) .p-sit > path[d^="M61.4 91"] { display: none; }
