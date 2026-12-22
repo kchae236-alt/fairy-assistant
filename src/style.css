@@ -56,7 +56,7 @@ body {
 /* 포즈 */
 .pose { display: none; }
 .fairy.pose-cross .p-cross, .fairy.pose-point .p-point, .fairy.pose-glasses .p-glasses,
-.fairy.pose-back .p-back, .fairy.pose-poke .p-poke, .fairy.pose-limp .p-limp, .fairy.pose-sit .p-sit, .fairy.pose-tidy .p-tidy, .fairy.pose-boom .p-boom { display: inline; }
+.fairy.pose-back .p-back, .fairy.pose-poke .p-poke, .fairy.pose-limp .p-limp, .fairy.pose-sit .p-sit, .fairy.pose-tidy .p-tidy, .fairy.pose-boom .p-boom, .fairy.pose-eat .p-eat { display: inline; }
 
 /* 새 표정: 짜증 · 기빨림(지치고 헬쓱) · 혐오 */
 .brows.annoyed, .brows.drained, .brows.disgust, .eyes-annoyed, .eyes-drained, .eyes-disgust,
@@ -442,3 +442,17 @@ body.brief-page { margin: 0; padding: 6px; background: transparent; display: blo
 #coffee.b1 { opacity: 1; transform: rotate(-28deg) translate(2px,-2px); }
 #coffee.b2 { opacity: 1; transform: rotate(-38deg) translate(3px,-3px); }
 #coffee.b3 { opacity: 0; transform: rotate(0) translateY(6px); transition: transform .25s, opacity .25s; }
+
+/* 먹기 모션: 두 손으로 들고 → 입으로 가져가서 한 입 → 내림 */
+.p-eat .eat-up, .p-eat .held { display: none; }
+.fairy.lift .p-eat .eat-up { display: inline; }
+.fairy.lift .p-eat .eat-down { display: none; }
+.fairy.eat-gyul .held-gyul, .fairy.eat-burger .held-burger, .fairy.eat-coffee .held-coffee { display: inline; }
+.held .food-inner { transform-box: fill-box; transform-origin: center; transition: transform .15s; }
+.fairy.bite1 .held .food-inner { transform: scale(0.8) rotate(-8deg); }
+.fairy.bite2 .held .food-inner { transform: scale(0.58) rotate(6deg); }
+.fairy.bite3 .held .food-inner { transform: scale(0); }
+.fairy.eat-coffee.lift .held-coffee .food-inner { transform: rotate(-25deg); }
+.fairy.eat-coffee.bite3 .held-coffee .food-inner { transform: rotate(-25deg) scale(0.9); }
+.fairy.eat-pop .p-eat .eat-down .held .food-inner { animation: heldPop .35s cubic-bezier(.3,1.6,.6,1); }
+@keyframes heldPop { from { transform: scale(0); } to { transform: scale(1); } }

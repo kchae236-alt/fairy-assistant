@@ -120,7 +120,7 @@ function lateItems(now = new Date()) {
   return items;
 }
 
-const POSES = ['cross', 'point', 'glasses', 'back', 'poke', 'limp', 'sit', 'tidy', 'boom'];
+const POSES = ['cross', 'point', 'glasses', 'back', 'poke', 'limp', 'sit', 'tidy', 'boom', 'eat'];
 const MOODS = ['angry', 'happy', 'cat', 'annoyed', 'drained', 'disgust', 'shy', 'psycho'];
 function setPose(p) {
   POSES.forEach((x) => fairy.classList.remove(`pose-${x}`));
@@ -406,18 +406,31 @@ function feedFood(kind) {
   cnt.n += 1;
   localStorage.setItem(kind, JSON.stringify(cnt));
   clearTimeout(moodTimer);
-  g.className = 'gyul drop';
-  const bite = (cls, t) => setTimeout(() => { g.className = 'gyul ' + cls; ny.classList.remove('pop'); void ny.offsetWidth; ny.classList.add('pop'); }, t);
-  setTimeout(() => fairy.classList.add('chewing'), 600);
-  bite('b1', 900); bite('b2', 1350); bite('b3', 1800);
+  const santa = fairy.classList.contains('santa');
+  const EAT = ['lift', 'bite1', 'bite2', 'bite3', 'eat-pop', 'eat-gyul', 'eat-burger', 'eat-coffee'];
+  const popNyam = () => { ny.classList.remove('pop'); void ny.offsetWidth; ny.classList.add('pop'); };
+  if (santa) { // 산타 옷엔 먹는 팔이 없어서 예전처럼 입 앞에 띄움
+    g.className = 'gyul drop';
+    setTimeout(() => fairy.classList.add('chewing'), 600);
+    [900, 1350, 1800].forEach((t, k) => setTimeout(() => { g.className = 'gyul b' + (k + 1); popNyam(); }, t));
+  } else {
+    setPose('eat');
+    fairy.classList.add('eat-' + kind, 'eat-pop');
+    // 세 번: 들어 올려 → 한 입(냠) → 내림
+    [500, 1150, 1800].forEach((t, k) => {
+      setTimeout(() => fairy.classList.add('lift'), t);
+      setTimeout(() => { fairy.classList.remove('bite1', 'bite2'); fairy.classList.add('bite' + (k + 1), 'chewing'); popNyam(); }, t + 200);
+      if (k < 2) setTimeout(() => fairy.classList.remove('lift'), t + 450);
+    });
+  }
   setTimeout(() => {
-    fairy.classList.remove('chewing');
+    fairy.classList.remove('chewing', ...EAT);
     g.className = 'gyul';
     const lv = cnt.n >= 6 ? 2 : cnt.n >= 3 ? 1 : 0;
     setMood(lv === 2 ? (kind === 'coffee' ? 'psycho' : 'annoyed') : 'cat', 5000);
     say(kind === 'coffee' ? pick(COFFEE_LINES[lv]) : kind === 'burger' ? pick(BURGER_LINES[lv]) : pick(GYUL_LINES[lv]) + (lv === 0 ? ' 🍊' : ''), 5000);
     eating = false;
-  }, 2200);
+  }, santa ? 2200 : 2500);
 }
 if (bridge.onGyul) bridge.onGyul((k) => feedGyul(k));
 
