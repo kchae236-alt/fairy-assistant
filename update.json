@@ -1,5 +1,5 @@
 {
-  "version": 55,
+  "version": 56,
   "minShell": 99,
   "files": [
     "claude-bridge.js",
@@ -24,7 +24,7 @@
     "src/style.css",
     "updater.js"
   ],
-  "notes": "목도리 크게",
+  "notes": "목도리로 얼굴 살짝 가림",
   "date": "2026-12-22",
   "minLoader": 1
 }
