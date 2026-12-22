@@ -56,7 +56,7 @@ body {
 /* 포즈 */
 .pose { display: none; }
 .fairy.pose-cross .p-cross, .fairy.pose-point .p-point, .fairy.pose-glasses .p-glasses,
-.fairy.pose-back .p-back, .fairy.pose-poke .p-poke, .fairy.pose-limp .p-limp, .fairy.pose-sit .p-sit { display: inline; }
+.fairy.pose-back .p-back, .fairy.pose-poke .p-poke, .fairy.pose-limp .p-limp, .fairy.pose-sit .p-sit, .fairy.pose-tidy .p-tidy { display: inline; }
 
 /* 새 표정: 짜증 · 기빨림(지치고 헬쓱) · 혐오 */
 .brows.annoyed, .brows.drained, .brows.disgust, .eyes-annoyed, .eyes-drained, .eyes-disgust,
@@ -388,3 +388,27 @@ body.brief-page { margin: 0; padding: 6px; background: transparent; display: blo
 .hair-kkachi { display: none; }
 .fairy.h-kkachi .hair-kkachi { display: inline; }
 .fairy.h-kkachi .hair-comma { display: none; }
+
+/* 머리 정리 모션 */
+.fairy .poof { opacity: 0; }
+.fairy.tidying .th-l { animation: tidyL 0.34s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+.fairy.tidying .th-r { animation: tidyR 0.34s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+.fairy.tidying .hair { animation: hairShake 0.34s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 100%; }
+.fairy.tidying.poofing .poof { animation: poof 0.6s ease-out forwards; }
+@keyframes tidyL { 0%,100% { transform: translate(0, 0) rotate(0); } 50% { transform: translate(2px, -3px) rotate(-12deg); } }
+@keyframes tidyR { 0%,100% { transform: translate(0, -3px) rotate(12deg); } 50% { transform: translate(-2px, 0) rotate(0); } }
+@keyframes hairShake { 0%,100% { transform: rotate(-2deg) scaleY(1); } 50% { transform: rotate(2deg) scaleY(0.96); } }
+@keyframes poof { 0% { opacity: 0; transform: scale(0.4); } 30% { opacity: 1; } 100% { opacity: 0; transform: scale(1.4); } }
+.fairy .poof { transform-box: fill-box; transform-origin: center; }
+
+/* 추가 옷: 흰 가운 몸을 색만 바꿔서 */
+.outfit-over { display: none; }
+.fairy.o-kutv .ov-kutv, .fairy.o-suit .ov-suit { display: inline; }
+.fairy.o-kutv.pose-glasses .ov-kutv, .fairy.o-kutv.pose-sit .ov-kutv { display: none; }
+.fairy.o-kutv #char .pose path[fill="#ffffff"]:not(.page) { fill: #2c3e74; }
+.fairy.o-kutv #char .pose path[stroke="#fff"] { stroke: #2c3e74; }
+.fairy.o-suit #char .pose path[fill="#ffffff"]:not(.page) { fill: #3a3f4f; }
+.fairy.o-suit #char .pose path[stroke="#fff"] { stroke: #3a3f4f; }
+.fairy.o-suit #char .pose path[fill="#ffe6d6"] { fill: #ffffff; }
+.fairy.o-suit #char .pose path[d="M50 108 V136"] { stroke: #6b7184; }
+.fairy.o-kutv #char .pose path[d="M50 108 V136"] { stroke: none; }

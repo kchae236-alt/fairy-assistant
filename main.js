@@ -429,7 +429,9 @@ ipcMain.on('menu:show', () => {
   Menu.buildFromTemplate([
     { label: chartOpen() ? '진료 차트 닫기' : '진료 차트 열기', click: () => (chartOpen() ? chartWin.hide() : showChart()) },
     { label: '옷 갈아입기', submenu: [
-      { label: '흰 가운', type: 'radio', checked: state.outfit !== 'santa', click: () => setOutfit('coat') },
+      { label: '흰 가운', type: 'radio', checked: !['santa', 'kutv', 'suit'].includes(state.outfit), click: () => setOutfit('coat') },
+      { label: 'KUTV 맨투맨', type: 'radio', checked: state.outfit === 'kutv', click: () => setOutfit('kutv') },
+      { label: '정장', type: 'radio', checked: state.outfit === 'suit', click: () => setOutfit('suit') },
       { label: '산타 바니 🎄', type: 'radio', checked: state.outfit === 'santa', click: () => setOutfit('santa') },
     ] },
     { label: '머리 바꾸기', submenu: [
