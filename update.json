@@ -1,5 +1,5 @@
 {
-  "version": 50,
+  "version": 51,
   "minShell": 99,
   "files": [
     "claude-bridge.js",
@@ -24,7 +24,7 @@
     "src/style.css",
     "updater.js"
   ],
-  "notes": "컨컴 앞에서도 헤드셋",
+  "notes": "게사펠슈타인 모드",
   "date": "2026-12-22",
   "minLoader": 1
 }

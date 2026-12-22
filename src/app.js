@@ -41,7 +41,9 @@ const shyTalk = ['…뭘 그렇게 보나. 부, 부끄럽게', '흠흠. 아무�
 const psychoTalk = ['후후… 마감이 지났는데 아직도 안 했군', '괜찮네… 난 아주 침착하네. 아주.', '자네가 할 때까지 계속 지켜보겠네. 계속.'];
 const annoyedTalk = ['…흠. 그게 최선인가?', '내가 같은 말을 몇 번 해야 하나', '자네 때문에 혈압이 오르네'];
 
+const gesaTalk = ['…', '쿵. 쿵. 쿵.', '자네 과제엔 비트가 없군.', '빛은 필요 없네.', '128 BPM으로 일하게.', '침묵도 음악일세.'];
 function idleTalk() {
+  if (fairy.classList.contains('o-gesa') && Math.random() < 0.6) { say(pick(gesaTalk)); return; }
   const s = Store.get();
   const soon = Store.upcomingTasks(2)[0];
   const left = s.todos.filter((t) => !t.done).length;
@@ -330,7 +332,7 @@ bridge.onRelay((m) => {
 
 /* ───────── 옷 ───────── */
 let outfit = null;
-const OUTFIT_LINES = { santa: ['…이게 뭔가. 누가 입혔나', '크리스마스니까 봐주겠네. 사진은 찍지 말게', '쯧. 귀는 왜 달려 있는 건가'], coat: ['…역시 가운이 낫군', '이제야 좀 교수 같군'],
+const OUTFIT_LINES = { gesa: ['…', '어둠 속에서 과제를 하게.', '베이스를 올리게. 마감은 내리지 말고.', '말이 많군. 끄게.'], santa: ['…이게 뭔가. 누가 입혔나', '크리스마스니까 봐주겠네. 사진은 찍지 말게', '쯧. 귀는 왜 달려 있는 건가'], coat: ['…역시 가운이 낫군', '이제야 좀 교수 같군'],
   kutvb: ['KUTV 후리스일세. 촬영장은 춥거든', '검정이 제일 무난하지. 방송국 국룰일세'],
   kutv: ['KUTV 바람막이일세. 방송국 일도 내가 챙기지', '…바람이 차군. 오늘은 촬영 날인가?'], suit: ['학회 발표 날일세. 말 걸지 말게', '흠, 베이지가 어울리는 건 타고나는 걸세'] };
 const HAIR_LINES = { kkachi: ['…밤새 연구하면 원래 이렇게 되네', '머리 손질할 시간에 논문을 한 편 더 읽지'], comma: ['흠, 단정하군. 원래 이게 내 스타일일세', '역시 정돈된 머리가 낫지'] };
@@ -367,13 +369,14 @@ function applyGear(first) {
   if (!first && on) say(pick(['녹음 들어가네. 조용히 하게', '인터컴 체크. …자네 목소리 말고 마감 소리가 들리는군', '…레벨 괜찮군']), 5000);
 }
 function applyOutfit(first) {
-  const o = ['santa', 'kutv', 'kutvb', 'suit'].includes(Store.get().outfit) ? Store.get().outfit : 'coat';
+  const o = ['santa', 'kutv', 'kutvb', 'suit', 'gesa'].includes(Store.get().outfit) ? Store.get().outfit : 'coat';
   applyGear(first);
   if (o === outfit) return;
   fairy.classList.toggle('santa', o === 'santa');
   fairy.classList.toggle('o-kutv', o === 'kutv' || o === 'kutvb');
   fairy.classList.toggle('o-kutvb', o === 'kutvb');
   fairy.classList.toggle('o-suit', o === 'suit');
+  fairy.classList.toggle('o-gesa', o === 'gesa');
   if (!first) { say(pick(OUTFIT_LINES[o]), 5000); animate('hop'); if (o === 'santa') setMood('cat', 5000); }
   outfit = o;
 }

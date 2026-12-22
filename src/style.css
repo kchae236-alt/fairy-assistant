@@ -509,3 +509,23 @@ body.brief-page { margin: 0; padding: 6px; background: transparent; display: blo
 /* 컨컴 의자에 앉았을 땐 정면 무릎 덩어리 대신 의자 앞으로 내린 다리 */
 .fairy.o-kutv.pose-sit:not(.casting) .p-sit > path[d^="M33 131"], .fairy.o-kutv.pose-sit:not(.casting) .p-sit > path[d^="M38.6 141"],
 .fairy.o-kutv.pose-sit:not(.casting) .p-sit > ellipse, .fairy.o-kutv.pose-sit:not(.casting) .p-sit > circle { display: none; }
+
+/* 게사펠슈타인 모드: 올블랙 정장 · 검은 렌즈 · 무표정 · 비트에 맞춰 까딱 */
+.fairy.o-gesa .ov-suit { display: inline; }
+.fairy.o-gesa #char .pose path[fill="#ffffff"]:not(.page) { fill: #18181d; }
+.fairy.o-gesa #char .pose path[stroke="#fff"] { stroke: #18181d; }
+.fairy.o-gesa #char .pose path[d="M50 108 V136"] { stroke: none; }
+.fairy.o-gesa #char .pose path[d^="M45.5 83.8"] { fill: #0c0c0f; }
+.fairy.o-gesa #char .pose path[d^="M44 83.6 L42.4"] { fill: #18181d; }
+.fairy.o-gesa #char .ov-suit path[fill="#2c3e74"], .fairy.o-gesa #char .ov-suit path[fill="#33498a"] { fill: #0c0c0f; }
+.fairy.o-gesa #char .ov-suit path[stroke="#8c7653"] { stroke: #3a3a44; }
+.fairy.o-gesa #char .ov-suit circle { fill: #3a3a44; }
+.fairy.o-gesa #char .ov-suit path[fill="#fefefe"] { fill: #0c0c0f; }
+.fairy.o-gesa #char .leg path, .fairy.o-gesa #char .cc-legs path { fill: #141418; }
+.fairy.o-gesa #char .glasses rect { fill: #0b0b0e; fill-opacity: 0.94; }
+.fairy.o-gesa #char ellipse[fill="#ffb0bd"] { display: none; }
+.fairy.o-gesa #char .mouth.normal path { fill: none; d: path("M48 79 L52 79"); }
+.fairy.o-gesa .body { filter: drop-shadow(0 0 5px rgba(0,0,0,.55)); }
+.fairy.o-gesa:not(.flying):not(.walking):not(.casting):not(.chewing) #char { animation: gesaNod 0.47s ease-in-out infinite; transform-origin: 50% 90%; }
+@keyframes gesaNod { 0%, 100% { transform: translateY(0); } 30% { transform: translateY(1.6px); } }
+.fairy-zone:has(.fairy.o-gesa) .bubble { background: #0d0d10; color: #e8e8ee; border-color: #000; letter-spacing: .5px; }
