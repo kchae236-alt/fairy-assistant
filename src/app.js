@@ -374,6 +374,38 @@ function applyOutfit(first) {
   outfit = o;
 }
 
+/* ───────── 귤 먹이기 ───────── */
+const GYUL_LINES = [
+  ['…귤이군. 비타민 C는 두뇌에 좋지', '흠, 제주산인가? 합격일세', '고, 고맙다는 건 아니고… 연구용으로 먹어 두지', '귤 까는 솜씨도 내가 세계 최고일세', '달군. 자네치고는 고르는 눈이 있어'],
+  ['자네, 나를 귤로 매수하려는 건가?', '손이 노래지겠군… 그래도 하나만 더 주게', '귤로는 마감이 안 미뤄지네. 알지?'],
+  ['그만! 내가 귤인지 귤이 나인지 모르겠네', '…배부르네. 이제 과제나 하게'],
+];
+let eating = false;
+function feedGyul() {
+  if (eating) return;
+  eating = true;
+  const g = document.getElementById('gyul'), ny = document.getElementById('nyam');
+  const today = new Date().toDateString();
+  let cnt = { d: today, n: 0 };
+  try { const c = JSON.parse(localStorage.getItem('gyul') || '{}'); if (c.d === today) cnt = c; } catch {}
+  cnt.n += 1;
+  localStorage.setItem('gyul', JSON.stringify(cnt));
+  clearTimeout(moodTimer);
+  g.className = 'gyul drop';
+  const bite = (cls, t) => setTimeout(() => { g.className = 'gyul ' + cls; ny.classList.remove('pop'); void ny.offsetWidth; ny.classList.add('pop'); }, t);
+  setTimeout(() => fairy.classList.add('chewing'), 600);
+  bite('b1', 900); bite('b2', 1350); bite('b3', 1800);
+  setTimeout(() => {
+    fairy.classList.remove('chewing');
+    g.className = 'gyul';
+    const lv = cnt.n >= 6 ? 2 : cnt.n >= 3 ? 1 : 0;
+    setMood(lv === 2 ? 'annoyed' : 'cat', 5000);
+    say(pick(GYUL_LINES[lv]) + (lv === 0 ? ' 🍊' : ''), 5000);
+    eating = false;
+  }, 2200);
+}
+if (bridge.onGyul) bridge.onGyul(feedGyul);
+
 /* ───────── 시작 ───────── */
 
 

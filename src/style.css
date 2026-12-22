@@ -425,3 +425,17 @@ body.brief-page { margin: 0; padding: 6px; background: transparent; display: blo
 .fairy.o-kutvb #char .pose path[stroke="#fff"] { stroke: #2a2a30; }
 .fairy.o-kutvb #char .ov-kutv path[d^="M41 86.6"], .fairy.o-kutvb #char .ov-kutv path[d^="M36.6 119.6"] { fill: #3a3a42; }
 .fairy.o-kutvb #char .ov-kutv path[d^="M50 92.6"], .fairy.o-kutvb #char .ov-kutv path[d="M41.6 84.2 L50 92.6 L58.4 84.2"] { stroke: #8d8d97; }
+
+/* 귤 먹이기 */
+.gyul, .nyam { position: absolute; left: 37px; top: 83px; z-index: 5; pointer-events: none; opacity: 0; }
+.gyul svg { display: block; width: 20px; height: 20px; filter: drop-shadow(0 1px 1px rgba(0,0,0,.2)); }
+.gyul.drop { animation: gyulDrop 0.6s cubic-bezier(.3,1.4,.6,1) forwards; }
+.gyul.b1 { opacity: 1; transform: scale(0.74) rotate(-10deg); transition: transform .15s; }
+.gyul.b2 { opacity: 1; transform: scale(0.48) rotate(8deg); transition: transform .15s; }
+.gyul.b3 { opacity: 0; transform: scale(0.1); transition: transform .2s, opacity .2s; }
+@keyframes gyulDrop { 0% { opacity: 0; transform: translateY(-70px) rotate(-90deg); } 60% { opacity: 1; } 100% { opacity: 1; transform: translateY(0) rotate(0); } }
+.nyam { left: 58px; top: 70px; font: 800 11px sans-serif; color: #e4831e; }
+.nyam.pop { animation: nyam 0.45s ease-out; }
+@keyframes nyam { 0% { opacity: 0; transform: translateY(4px) scale(.7); } 40% { opacity: 1; } 100% { opacity: 0; transform: translateY(-10px) scale(1.1); } }
+.fairy.chewing .body { animation: chew 0.3s ease-in-out infinite; }
+@keyframes chew { 0%,100% { transform: translateY(0); } 50% { transform: translateY(1.5px) scaleY(0.985); } }

@@ -14,6 +14,7 @@ contextBridge.exposeInMainWorld('api', {
   onToggle: (fn) => ipcRenderer.on('panel:toggle', fn),
   openDash: (page) => ipcRenderer.send('dash:open', page),
   onFly: (fn) => ipcRenderer.on('fly:state', (_e, st) => fn(st)),
+  onGyul: (fn) => ipcRenderer.on('gyul:feed', fn),
   comeHere: () => ipcRenderer.send('fly:come'),
   onGoto: (fn) => ipcRenderer.on('dash:goto', (_e, p) => fn(p)),
   claudeAsk: (req) => ipcRenderer.invoke('claude:ask', req),
