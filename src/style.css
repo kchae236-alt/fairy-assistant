@@ -486,3 +486,17 @@ body.brief-page { margin: 0; padding: 6px; background: transparent; display: blo
 /* KUTV 옷일 땐 연구 책상 대신 컨트롤 컴퓨터 앞에서 대기 */
 .fairy.o-kutv.pose-sit .desk, .fairy.o-kutv.pose-sit .book { display: none; }
 .fairy.o-kutv.pose-sit .cast-desk { display: inline; }
+
+/* 컨컴 만지기: 왼손은 페이더 올렸다 내렸다, 오른손은 스위처 버튼 콕콕 */
+.desk-hands { display: none; }
+.fairy.o-kutv.pose-sit:not(.casting) .desk-hands { display: inline; }
+.desk-hands .sleeve { stroke: #ffffff; }
+.fairy.o-kutv .desk-hands .sleeve { stroke: #d6a5b0; }
+.fairy.o-kutvb .desk-hands .sleeve { stroke: #2a2a30; }
+.dh-l { animation: dhL 3.2s ease-in-out infinite; }
+@keyframes dhL { 0%, 15% { transform: translate(0, -1.4px); } 35%, 55% { transform: translate(0, 1.8px); } 75%, 100% { transform: translate(-4px, 0); } }
+.dh-r { animation: dhR 2.6s ease-in-out infinite; }
+@keyframes dhR { 0% { transform: translate(0,0); } 10% { transform: translate(0,1.2px); } 20% { transform: translate(0,0); }
+  40% { transform: translate(4.6px,0); } 50% { transform: translate(4.6px,1.2px); } 60% { transform: translate(4.6px,0); }
+  75% { transform: translate(4.6px,4.2px); } 82% { transform: translate(4.6px,5.4px); } 90%, 100% { transform: translate(0,0); } }
+.fairy.o-kutv.pose-sit:not(.casting) .cast-desk .sw-lit { animation-duration: 2.6s; }

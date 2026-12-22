@@ -1,5 +1,5 @@
 {
-  "version": 44,
+  "version": 45,
   "minShell": 99,
   "files": [
     "claude-bridge.js",
@@ -24,7 +24,7 @@
     "src/style.css",
     "updater.js"
   ],
-  "notes": "KUTV 옷일 땐 연구 대신 컨트롤 컴퓨터 앞",
+  "notes": "컨컴 만지는 손 모션",
   "date": "2026-12-22",
   "minLoader": 1
 }
