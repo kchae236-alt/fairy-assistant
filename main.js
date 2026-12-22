@@ -436,7 +436,7 @@ ipcMain.on('menu:show', () => {
       { label: '정장', type: 'radio', checked: state.outfit === 'suit', click: () => setOutfit('suit') },
       { label: '산타 바니 🎄', type: 'radio', checked: state.outfit === 'santa', click: () => setOutfit('santa') },
       { type: 'separator' },
-      { label: '붐마이크 + 이어폰 (KUTV 옷)', type: 'checkbox', checked: !!state.boom, enabled: state.outfit === 'kutv' || state.outfit === 'kutvb', click: () => { state = { ...state, boom: !state.boom }; writeState(); broadcast(null); } },
+      { label: '붐마이크 + 인터컴 (KUTV 옷)', type: 'checkbox', checked: !!state.boom, enabled: state.outfit === 'kutv' || state.outfit === 'kutvb', click: () => { state = { ...state, boom: !state.boom }; writeState(); broadcast(null); } },
     ] },
     { label: '머리 바꾸기', submenu: [
       { label: '쉼표 머리', type: 'radio', checked: state.hair !== 'kkachi', click: () => setHair('comma') },

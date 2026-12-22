@@ -360,7 +360,7 @@ function applyGear(first) {
   fairy.classList.toggle('boom', on);
   if (MOODS.some((c) => fairy.classList.contains(c)) || fairy.classList.contains('researching')) return;
   setPose(on ? 'boom' : 'cross');
-  if (!first && on) say(pick(['녹음 들어가네. 조용히 하게', '오디오는 내가 잡지. 자네는 할 일이나 하게', '…레벨 괜찮군']), 5000);
+  if (!first && on) say(pick(['녹음 들어가네. 조용히 하게', '인터컴 체크. …자네 목소리 말고 마감 소리가 들리는군', '…레벨 괜찮군']), 5000);
 }
 function applyOutfit(first) {
   const o = ['santa', 'kutv', 'kutvb', 'suit'].includes(Store.get().outfit) ? Store.get().outfit : 'coat';
