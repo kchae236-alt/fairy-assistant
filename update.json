@@ -1,5 +1,5 @@
 {
-  "version": 41,
+  "version": 42,
   "minShell": 99,
   "files": [
     "claude-bridge.js",
@@ -24,7 +24,7 @@
     "src/style.css",
     "updater.js"
   ],
-  "notes": "간식 먹을 때 두 손으로 들고 입으로 가져가는 모션",
+  "notes": "중계 캐스터 모드",
   "date": "2026-12-22",
   "minLoader": 1
 }

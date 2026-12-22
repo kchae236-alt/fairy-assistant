@@ -120,7 +120,7 @@ function lateItems(now = new Date()) {
   return items;
 }
 
-const POSES = ['cross', 'point', 'glasses', 'back', 'poke', 'limp', 'sit', 'tidy', 'boom', 'eat'];
+const POSES = ['cross', 'point', 'glasses', 'back', 'poke', 'limp', 'sit', 'tidy', 'boom', 'eat', 'cast'];
 const MOODS = ['angry', 'happy', 'cat', 'annoyed', 'drained', 'disgust', 'shy', 'psycho'];
 function setPose(p) {
   POSES.forEach((x) => fairy.classList.remove(`pose-${x}`));
@@ -391,7 +391,34 @@ const COFFEE_LINES = [
   ['눈이… 아주 맑군. 아주. 후후…', '잠이 안 오네. 자네 과제 검사나 해 주지. 전부.'],
 ];
 let eating = false;
+// 중계 캐스터 모드: 헤드셋 누르고 주먹 흔들며 실황 중계
+const CAST_SCRIPTS = [
+  ['자, KUTV 중계석일세! 해설은 세계 최고 천재, K박사!', '오늘의 선수, 자네가 책상 앞에 앉았습니다!', '노트북을 엽니다… 엽니다…!', '들어갑니다아아아! …유튜브로요. 이게 무슨 일입니까!'],
+  ['지금 마감까지 남은 시간, 아슬아슬합니다!', '선수 손이 키보드 위에서 멈췄습니다… 멈췄어요…', '아아, 휴대폰을 집어 듭니다! 최악의 플레이!', '해설자로서 한마디 하겠네. 잘못했어 안 했어?'],
+  ['경기 종료 3분 전! 과제 제출 버튼으로 향합니다!', '마우스가 움직입니다! 클릭! 클릭!', '제출 완료오오오! 고오오올! 역사적인 순간입니다!', '…흠. 이 정도는 나라면 1분이면 했겠지만 말일세'],
+];
+let casting = false;
+function startCast() {
+  if (casting || eating) return;
+  casting = true;
+  clearTimeout(moodTimer);
+  const lines = pick(CAST_SCRIPTS);
+  fairy.classList.add('casting');
+  setMood('happy', 30000);
+  if (!fairy.classList.contains('santa')) setPose('cast');
+  lines.forEach((l, k) => setTimeout(() => {
+    fairy.classList.toggle('shouting', k % 2 === 0 || /[!！]{1}$/.test(l));
+    say(l, 2800, true);
+  }, k * 2800));
+  setTimeout(() => {
+    fairy.classList.remove('casting', 'shouting');
+    casting = false;
+    setMood(lines.at(-1).includes('잘못') ? 'annoyed' : 'cat', 4000);
+  }, lines.length * 2800 + 300);
+}
+
 function feedGyul(kind) {
+  if (kind === 'cast') return startCast();
   if (kind === 'burger' || kind === 'coffee') return feedFood(kind);
   return feedFood('gyul');
 }

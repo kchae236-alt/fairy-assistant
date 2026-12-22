@@ -56,7 +56,7 @@ body {
 /* 포즈 */
 .pose { display: none; }
 .fairy.pose-cross .p-cross, .fairy.pose-point .p-point, .fairy.pose-glasses .p-glasses,
-.fairy.pose-back .p-back, .fairy.pose-poke .p-poke, .fairy.pose-limp .p-limp, .fairy.pose-sit .p-sit, .fairy.pose-tidy .p-tidy, .fairy.pose-boom .p-boom, .fairy.pose-eat .p-eat { display: inline; }
+.fairy.pose-back .p-back, .fairy.pose-poke .p-poke, .fairy.pose-limp .p-limp, .fairy.pose-sit .p-sit, .fairy.pose-tidy .p-tidy, .fairy.pose-boom .p-boom, .fairy.pose-eat .p-eat, .fairy.pose-cast .p-cast { display: inline; }
 
 /* 새 표정: 짜증 · 기빨림(지치고 헬쓱) · 혐오 */
 .brows.annoyed, .brows.drained, .brows.disgust, .eyes-annoyed, .eyes-drained, .eyes-disgust,
@@ -419,7 +419,7 @@ body.brief-page { margin: 0; padding: 6px; background: transparent; display: blo
 .fairy.o-suit #char .pose path[d^="M45.5 83.8"] { fill: #fefefe; }
 
 .gear-ear, .fairy .tex { display: none; }
-.fairy.boom .gear-ear, .fairy.o-kutvb .tex { display: inline; }
+.fairy.boom .gear-ear, .fairy.casting .gear-ear, .fairy.o-kutvb .tex { display: inline; }
 /* KUTV 검정 후리스 */
 .fairy.o-kutvb #char .pose path[fill="#ffffff"]:not(.page) { fill: #2a2a30; }
 .fairy.o-kutvb #char .pose path[stroke="#fff"] { stroke: #2a2a30; }
@@ -456,3 +456,16 @@ body.brief-page { margin: 0; padding: 6px; background: transparent; display: blo
 .fairy.eat-coffee.bite3 .held-coffee .food-inner { transform: rotate(-25deg) scale(0.9); }
 .fairy.eat-pop .p-eat .eat-down .held .food-inner { animation: heldPop .35s cubic-bezier(.3,1.6,.6,1); }
 @keyframes heldPop { from { transform: scale(0); } to { transform: scale(1); } }
+
+/* 중계 캐스터 */
+.mouth.shout { display: none; }
+.fairy.casting.shouting .mouth { display: none !important; }
+.fairy.casting.shouting .mouth.shout { display: inline !important; }
+.p-cast .pump { transform-box: view-box; transform-origin: 38.6px 113px; animation: pump 0.5s ease-in-out infinite alternate; }
+@keyframes pump { from { transform: rotate(-6deg); } to { transform: rotate(10deg); } }
+.fairy.casting .body { animation: castBounce 0.5s ease-in-out infinite alternate; }
+@keyframes castBounce { from { transform: translateY(0); } to { transform: translateY(-2px); } }
+#onair { position: absolute; left: 50%; transform: translateX(-50%); top: 38px; z-index: 6; pointer-events: none; display: none; white-space: nowrap;
+  font: 900 7px/1 -apple-system, sans-serif; letter-spacing: .3px; color: #fff; background: #e23b4a; padding: 2px 4px; border-radius: 6px; box-shadow: 0 1px 3px rgba(0,0,0,.25); }
+.fairy.casting #onair { display: block; animation: onair 1s steps(2) infinite; }
+@keyframes onair { 50% { opacity: .55; } }

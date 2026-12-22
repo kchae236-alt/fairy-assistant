@@ -459,6 +459,7 @@ ipcMain.on('menu:show', () => {
       { label: '햄버거 🍔', click: () => feed('burger') },
       { label: '커피 ☕', click: () => feed('coffee') },
     ] },
+    { label: '중계 시키기 🎙️', click: () => feed('cast') },
     { label: '꾸미기', submenu: [
       { label: '옷 갈아입기', submenu: [
         { label: '흰 가운', type: 'radio', checked: !['santa', 'kutv', 'kutvb', 'suit'].includes(state.outfit), click: () => setOutfit('coat') },
