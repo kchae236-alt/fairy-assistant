@@ -469,3 +469,16 @@ body.brief-page { margin: 0; padding: 6px; background: transparent; display: blo
   font: 900 7px/1 -apple-system, sans-serif; letter-spacing: .3px; color: #fff; background: #e23b4a; padding: 2px 4px; border-radius: 6px; box-shadow: 0 1px 3px rgba(0,0,0,.25); }
 .fairy.casting #onair { display: block; animation: onair 1s steps(2) infinite; }
 @keyframes onair { 50% { opacity: .55; } }
+
+/* 중계석 컨트롤 데스크 */
+.cast-desk { display: none; }
+.fairy.casting .cast-desk { display: inline; }
+.cast-desk .tally, .cast-desk .sw-lit { animation: tally 1s steps(2) infinite; }
+@keyframes tally { 50% { opacity: .45; } }
+.cast-desk .ball { animation: ball 2.4s ease-in-out infinite; }
+@keyframes ball { 0% { transform: translate(0,0); } 30% { transform: translate(-6px,-1.4px); } 60% { transform: translate(-2px,1px); } 100% { transform: translate(0,0); } }
+.cast-desk .fader { animation: fader 1.6s ease-in-out infinite alternate; }
+.cast-desk .f1 { animation-delay: -.5s; } .cast-desk .f2 { animation-delay: -1s; } .cast-desk .f3 { animation-delay: -.2s; }
+@keyframes fader { from { transform: translateY(-1.6px); } to { transform: translateY(1.8px); } }
+.cast-desk .tbar { transform-box: view-box; transform-origin: 68px 147.6px; animation: tbar 2.8s ease-in-out infinite; }
+@keyframes tbar { 0%, 40% { transform: rotate(0); } 55%, 90% { transform: rotate(-70deg); } 100% { transform: rotate(0); } }
