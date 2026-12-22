@@ -407,8 +407,9 @@ body.brief-page { margin: 0; padding: 6px; background: transparent; display: blo
 .fairy.o-kutv #char .pose path[fill="#ffffff"]:not(.page) { fill: #d6a5b0; }
 .fairy.o-kutv #char .pose path[stroke="#fff"] { stroke: #d6a5b0; }
 .fairy.o-kutv #char .pose path[d="M50 108 V136"] { stroke: none; }
-.fairy.o-kutv #char .pose path[d^="M44 83.6 L42.4"] { fill: #d6a5b0; }
-.fairy.o-kutv #char .pose path[d^="M45.5 83.8"] { fill: #d6a5b0; }
+.fairy.o-kutv #char .pose path[d^="M44 83.6 L42.4"] { display: none; }
+.fairy.o-kutv #char .pose path[d^="M45.5 83.8"] { fill: #f6f2ef; stroke: none; }
+.fairy.o-kutv #char .pose path[d^="M37 88 C39.5 84.5"] { clip-path: inset(0 0 25% 0); }
 .fairy.o-suit .ov-suit { display: inline; }
 .fairy.o-suit #char .pose path[fill="#ffffff"]:not(.page) { fill: #cbb48e; }
 .fairy.o-suit #char .pose path[stroke="#fff"] { stroke: #cbb48e; }

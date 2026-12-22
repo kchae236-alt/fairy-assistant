@@ -1,5 +1,5 @@
 {
-  "version": 23,
+  "version": 24,
   "minShell": 99,
   "files": [
     "claude-bridge.js",
@@ -23,7 +23,7 @@
     "src/style.css",
     "updater.js"
   ],
-  "notes": "KUTV 옷을 빛바랜 핑크 바람막이로",
+  "notes": "바람막이 로고 키우고 목 트고 기장 줄임",
   "date": "2026-12-22",
   "minLoader": 1
 }
