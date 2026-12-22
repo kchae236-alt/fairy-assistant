@@ -290,7 +290,11 @@ bridge.onFly(({ flying, walking, dir, researching }) => {
   fairy.style.setProperty('--trail-x', dir < 0 ? '90px' : '-16px');
   if (!!researching !== fairy.classList.contains('researching')) {
     fairy.classList.toggle('researching', !!researching);
-    if (researching) { setMood(null); say(pick(['연구 좀 하고 있겠네. 자네는 할 일 하게', '…조용히 하게, 연구 중일세']), 4000); }
+    if (researching) {
+      setMood(null);
+      const kutv = fairy.classList.contains('o-kutv');
+      say(pick(kutv ? ['컨컴 지키고 있겠네. 자네는 할 일 하게', '…조용히 하게, 송출 중일세', 'PGM 이상 없음. 자네 과제는 이상 있고'] : ['연구 좀 하고 있겠네. 자네는 할 일 하게', '…조용히 하게, 연구 중일세']), 4000);
+    }
     else setMood(lateItems().length ? 'angry' : null);
   }
 });

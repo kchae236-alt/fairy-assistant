@@ -482,3 +482,7 @@ body.brief-page { margin: 0; padding: 6px; background: transparent; display: blo
 @keyframes fader { from { transform: translateY(-1.6px); } to { transform: translateY(1.8px); } }
 .cast-desk .tbar { transform-box: view-box; transform-origin: 68px 147.6px; animation: tbar 2.8s ease-in-out infinite; }
 @keyframes tbar { 0%, 40% { transform: rotate(0); } 55%, 90% { transform: rotate(-70deg); } 100% { transform: rotate(0); } }
+
+/* KUTV 옷일 땐 연구 책상 대신 컨트롤 컴퓨터 앞에서 대기 */
+.fairy.o-kutv.pose-sit .desk, .fairy.o-kutv.pose-sit .book { display: none; }
+.fairy.o-kutv.pose-sit .cast-desk { display: inline; }
