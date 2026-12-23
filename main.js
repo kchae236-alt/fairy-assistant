@@ -465,9 +465,8 @@ ipcMain.on('menu:show', () => {
         { label: '흰 가운', type: 'radio', checked: !['santa', 'kutv', 'kutvb', 'suit', 'gesa', 'winter', 'wcoat', 'wknit'].includes(state.outfit), click: () => setOutfit('coat') },
         { label: 'KUTV 바람막이', type: 'radio', checked: state.outfit === 'kutv', click: () => setOutfit('kutv') },
         { label: 'KUTV 후리스 (검정)', type: 'radio', checked: state.outfit === 'kutvb', click: () => setOutfit('kutvb') },
-        { label: '겨울 패딩 + 목도리 🧣', type: 'radio', checked: state.outfit === 'winter', click: () => setOutfit('winter') },
-        { label: '겨울 코트 + 목도리 🧥', type: 'radio', checked: state.outfit === 'wcoat', click: () => setOutfit('wcoat') },
-        { label: '겨울 니트 + 목도리 🧶', type: 'radio', checked: state.outfit === 'wknit', click: () => setOutfit('wknit') },
+        { label: '겨울 코트 + 목도리 🧥', type: 'radio', checked: ['wcoat', 'winter', 'wknit'].includes(state.outfit), click: () => setOutfit('wcoat') },
+
         { label: '정장', type: 'radio', checked: state.outfit === 'suit', click: () => setOutfit('suit') },
         { label: '게사펠슈타인 모드 🖤', type: 'radio', checked: state.outfit === 'gesa', click: () => setOutfit('gesa') },
         { label: '산타 바니 🎄', type: 'radio', checked: state.outfit === 'santa', click: () => setOutfit('santa') },
