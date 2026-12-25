@@ -1,5 +1,5 @@
 {
-  "version": 58,
+  "version": 59,
   "minShell": 99,
   "files": [
     "claude-bridge.js",
@@ -24,7 +24,7 @@
     "src/style.css",
     "updater.js"
   ],
-  "notes": "겨울옷은 코트 하나로",
-  "date": "2026-12-23",
+  "notes": "의사 수술복",
+  "date": "2026-12-25",
   "minLoader": 1
 }

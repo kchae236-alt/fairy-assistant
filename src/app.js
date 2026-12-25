@@ -333,7 +333,7 @@ bridge.onRelay((m) => {
 
 /* ───────── 옷 ───────── */
 let outfit = null;
-const OUTFIT_LINES = { wcoat: ['코트는 교수의 품격일세', '흠, 카멜색이 나한테 어울리는 건 알고 있었네', '목도리는… 누가 떠 준 건 아닐세', '자네도 껴입게. 아프면 과제 연장 안 해 주네'],   gesa: ['…', '어둠 속에서 과제를 하게.', '베이스를 올리게. 마감은 내리지 말고.', '말이 많군. 끄게.'], santa: ['…이게 뭔가. 누가 입혔나', '크리스마스니까 봐주겠네. 사진은 찍지 말게', '쯧. 귀는 왜 달려 있는 건가'], coat: ['…역시 가운이 낫군', '이제야 좀 교수 같군'],
+const OUTFIT_LINES = { doctor: ['진료 시작하겠네. 증상은 마감 공포증이군', '…의사 박사 아니고 그냥 박사일세. 그래도 처방은 하지', '처방: 지금 당장 과제 시작. 하루 세 번.'], wcoat: ['코트는 교수의 품격일세', '흠, 카멜색이 나한테 어울리는 건 알고 있었네', '목도리는… 누가 떠 준 건 아닐세', '자네도 껴입게. 아프면 과제 연장 안 해 주네'],   gesa: ['…', '어둠 속에서 과제를 하게.', '베이스를 올리게. 마감은 내리지 말고.', '말이 많군. 끄게.'], santa: ['…이게 뭔가. 누가 입혔나', '크리스마스니까 봐주겠네. 사진은 찍지 말게', '쯧. 귀는 왜 달려 있는 건가'], coat: ['…역시 가운이 낫군', '이제야 좀 교수 같군'],
   kutvb: ['KUTV 후리스일세. 촬영장은 춥거든', '검정이 제일 무난하지. 방송국 국룰일세'],
   kutv: ['KUTV 바람막이일세. 방송국 일도 내가 챙기지', '…바람이 차군. 오늘은 촬영 날인가?'], suit: ['학회 발표 날일세. 말 걸지 말게', '흠, 베이지가 어울리는 건 타고나는 걸세'] };
 const HAIR_LINES = { kkachi: ['…밤새 연구하면 원래 이렇게 되네', '머리 손질할 시간에 논문을 한 편 더 읽지'], comma: ['흠, 단정하군. 원래 이게 내 스타일일세', '역시 정돈된 머리가 낫지'] };
@@ -375,7 +375,7 @@ function applyGear(first) {
   if (!first && on) say(pick(['녹음 들어가네. 조용히 하게', '인터컴 체크. …자네 목소리 말고 마감 소리가 들리는군', '…레벨 괜찮군']), 5000);
 }
 function applyOutfit(first) {
-  let o = ['santa', 'kutv', 'kutvb', 'suit', 'gesa', 'winter', 'wcoat', 'wknit'].includes(Store.get().outfit) ? Store.get().outfit : 'coat';
+  let o = ['santa', 'kutv', 'kutvb', 'suit', 'gesa', 'winter', 'wcoat', 'wknit', 'doctor'].includes(Store.get().outfit) ? Store.get().outfit : 'coat';
   if (o === 'winter' || o === 'wknit') o = 'wcoat'; // 겨울옷은 코트 하나만
   applyGear(first);
   if (o === outfit) return;
@@ -386,6 +386,7 @@ function applyOutfit(first) {
   fairy.classList.toggle('o-gesa', o === 'gesa');
   fairy.classList.toggle('o-winter', ['winter', 'wcoat', 'wknit'].includes(o));
   fairy.classList.toggle('o-wcoat', o === 'wcoat');
+  fairy.classList.toggle('o-doctor', o === 'doctor');
   fairy.classList.toggle('o-wknit', o === 'wknit');
   if (!first) { say(pick(OUTFIT_LINES[o]), 5000); animate('hop'); if (o === 'santa') setMood('cat', 5000); }
   outfit = o;
